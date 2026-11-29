@@ -59,6 +59,27 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-11-29 (no releases; warp progress and cancel, VRT nodata fix)
+
+No terrio release after 0.10.0 (crates.io: terrio 0.10.0, terrio-crs
+0.3.0); 60 commits since the 2026-11-25 entry, from Nicolas Karasiak (29),
+Qiusheng Wu (18) and others; none from Michael.
+- **terrio-crs:** the open items of #1012 closed as PROJ 9.9.0 and GDAL
+  read them (#1308, #1350), ballpark vertical names (#1362), bounded grid
+  downloads and decoding (#1344). wxylib's CRS cases rerun on main, with
+  and without the fallback: same verdicts, still 34 of 35.
+- **Meets wxylib:** a `WarpOptions.progress` callback that can cancel a
+  warp (#1397), the progress/cancel handle m09 sec 6 lists as missing
+  infrastructure; VRT resampled reads honour source nodata and masks
+  (#1406); sharded Zarr windows read only their inner chunks (#1367);
+  remote readers share requests in flight (#1389); the GDAL performance
+  matrix now covers warp, rasterize, zonal, polygonize, contour and
+  writes, on real Sentinel-2 COGs (#1330, #1360, #1365, #1366).
+  `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** no release after v0.8.0; 268 commits, mostly UI and
+  analysis (raster mosaics on their own thread with Cancel, #2936).
+
 ### 2026-11-25 (terrio 0.10.0 and terrio-crs 0.3.0; RustGIS on the release)
 
 terrio 0.10.0 and terrio-crs 0.3.0 are on crates.io (2026-11-25); 78
