@@ -209,6 +209,25 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-11-29. Trigger fired, in part: a raster reprojection API in
+  deck.gl.** deck.gl 10.0.0-alpha.3 (npm 2026-11-29) ships BitmapLayer
+  `imageMapping` (#11031, with typed meshes #11030): an image whose
+  `bounds` are in `imageCRS` is draped on a mesh whose `positions` are in
+  `positionCRS`, and the layer computes each vertex's `texCoords` through
+  math.gl's projection engine; edges can be split by `maxEdgeLength`.
+  Against `wxy-warp`'s plan output: it is a forward mapping from mesh
+  vertices to image UVs with no error-driven refinement (the experimental
+  `_projectionTolerance` cannot be combined with it), the caller must split
+  seams and clip to the image CRS's valid area, and there is no provenance
+  beyond the UVs. The explicit `positions` plus `texCoords` props, as
+  Arrow columns, are the useful part for wxylib: a mesh that rwarp plans
+  (refined, seam-split, pole-safe) can be handed to deck.gl as is, so
+  wxylib should produce the mesh and deck.gl consume it, not the reverse.
+  Recorded as the comparison the trigger asks for; no web demo change yet.
+  math.gl 5.0.4 and 5.0.5 (OGC URN CRS identifiers, #772); the CRS path
+  still uses the default `projectionEngine`, so proj-wasm is still not
+  configurable. No deck.gl-raster release after 0.10.0 and no commits
+  since 2026-11-24.
 - **2026-11-25.** Patch releases only. math.gl 5.0.1 to 5.0.3
   (2026-11-23 and 2026-11-24, mostly spatial SQL and Arrow); deck.gl
   10.0.0-alpha.2 and 9.4.2 (2026-11-24), with its CRS path still on
