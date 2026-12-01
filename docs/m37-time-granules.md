@@ -81,6 +81,12 @@ Findings:
   (pre-release, 2026-10) errors on unknown calendars and follows cftime
   semantics, bundled inside a units system. None has granules.
 
+- **Tracks compose with granules.** Cutting traipse track segments at
+  mixtime day and month boundaries conserves time to the second on its
+  example data; mixtime's location-anchored units (solar day, sunrise)
+  take one location, so a moving track needs per-element anchors
+  (section 6.1).
+
 The recommendation (section 7): no wxylib time crate yet. When a stage
 first decodes time (m09's trigger), the codec comes from an existing crate
 behind one small trait, tested with this musing's cftime harness. The
@@ -300,6 +306,61 @@ calendar wrong without saying so. No crate covers CF 1.13 (`utc`, `tai`),
 - **byterefs and Icechunk.** Time coordinates travel inline as CF numbers;
   nothing here changes the byte layer.
 
+### 6.1 Tracks: traipse, trip and segments in wk
+
+Animal and vessel tracks are where granules meet geometry. traipse's
+`TRACK()` model keeps fixes as instants keyed by track and date-time, and
+derives segments between consecutive fixes, each with `date0`, `date1`
+and `dt`. The time half of a segment is an interval of irregular length:
+a granule whose chronon is "this segment". traipse already cuts segments
+in space (`track_cells()`: one row per piece of a segment inside one grid
+cell, with segment parameters `p0`, `p1` and time `dt`, exact from the
+grid-line crossings). trip's `cut.trip()` cut tracks in time, at
+`cut.POSIXt` breaks, with interpolated positions at the cut points.
+
+The two cuts compose. A piece is (segment, cell, granule, `p0`, `p1`,
+`dt`), and time spent per cell per month, or per cell per day in local
+time, is a sum over pieces. [track_granules.R](../measurements/m37-time/track_granules.R)
+does the time cut with mixtime granules on traipse's `trips0` (1,500
+fixes, 1,497 segments, three tracks): cutting at UTC days gives 1,737
+pieces with 240 segments split, at calendar months 1,503 pieces with 6
+split, and total time is conserved to the second (20,691,591 s) in both.
+Granule boundaries come from mixtime (`as.POSIXct(g)` and
+`as.POSIXct(g + 1)`), so any of its calendars and time zones work without
+changing the cut.
+
+What mixtime adds over break vectors: calendar months and ISO weeks,
+time zones per unit, model calendars for tracks from model output
+(Lagrangian particles advected in a `noleap` or `360_day` ocean model
+carry that model's calendar), mixed granularity, and location-anchored
+units such as the solar day and dawn, sunrise, sunset and dusk, which is
+the natural clock for diel behaviour. That last one has a gap: a
+location-anchored unit takes one longitude and latitude, and a unit with
+a vector of locations (one per fix) fails ("'length = 2' in coercion to
+'logical(1)'", measured). A track needs the anchor to move with the
+animal: either units whose parameters vary per element, or a cut that
+evaluates the boundary at each segment's own position. That is the
+extension worth proposing to mixtime from the tracking side, and a
+reimagined trip would be its first user: the `TRACK` tables with a
+granule column type in place of break vectors.
+
+wk has no segment type: a segment vector class was proposed and declined
+(paleolimbot/wk issue 127, closed). wk does carry M per vertex (`xyzm`),
+so a two-vertex linestring with time in M is a segment with a time
+interval, but M is a bare number with no units or calendar: the same
+"stored number without its codec" as GDAL's time axes. traipse's segment
+table is that class as columns; if wk gains segments, an M interval plus
+CF-style units and calendar metadata is what makes each one a granule,
+and the cut above becomes a wk filter.
+
+For wxylib this is the extraction direction of section 6: sampling a
+gridded time series (GHRSST, BRAN) along a track is, per piece, a (cell,
+time step) lookup, so the pieces name the chunks a track needs (the m31
+planner with a track in place of a view), and weighting each value by the
+piece's `dt` is conservative in space and time. The space cut in Rust is
+an exact line burn (controlledburn territory); the time cut is the
+granule layer of section 7 item 3.
+
 ## 7. What to do, and not
 
 1. **No wxylib time crate now.** m09's trigger stands: build when a stage
@@ -323,7 +384,12 @@ calendar wrong without saying so. No crate covers CF 1.13 (`utc`, `tai`),
    derived-path issue (draft ready), and `cf_explicit_calendar` as an
    extension example or a small companion package, which would make
    mixtime read CF model-calendar data with its own vocabulary.
-5. **Watch CF 1.13 adoption.** When cftime gains `utc`, `standard` itself
+5. **Tracks as the second user of granules (section 6.1).** Keep as an
+   aspiration: a `track_granules()` cut beside `track_cells()` in
+   traipse, per-element anchors for mixtime's location units, and a
+   segment-with-time-interval shape if wk takes segments up. No wxylib
+   work until the granule layer exists.
+6. **Watch CF 1.13 adoption.** When cftime gains `utc`, `standard` itself
    changes meaning for post-1972 data; a codec that ignores leap seconds
    is off by up to 27 seconds (the leap seconds since 1972) for such files. hifitime is the Rust piece
    for that, if it is ever needed.

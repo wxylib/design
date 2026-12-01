@@ -11,6 +11,7 @@ xarray, Zarr and GDAL do with CF time.
 | `compare.py` | Compares that CSV with `cftime.num2date`; result in `compare.json` |
 | `mixtime_probe.R` | Mixed vector as CF bounds, `yearmonth` numbers, derived-path check; result in `mixtime_probe.txt` |
 | `probe_stack.py` | cftime, xarray, Zarr v3 and GDAL (`osgeo.gdal`) cases; result in `stack.json` |
+| `track_granules.R` | traipse `TRACK` segments cut at mixtime day and month granules; argument is a traipse clone; result in `track_granules.txt` |
 | `figures.py` | `docs/img/m37-time.png` |
 
 Environment (conda-forge, 2026-12-01): python 3.12, gdal 3.13.3 with
@@ -21,6 +22,7 @@ installed from their GitHub sources.
 ```sh
 Rscript cf_calendars.R && python -I compare.py > compare.json
 Rscript mixtime_probe.R
+Rscript track_granules.R path/to/traipse
 python -I probe_stack.py /tmp/m37work > stack.json
 python -I figures.py ../../docs/img
 ```
