@@ -110,6 +110,10 @@ What matters for wxylib:
   in tables and tensors", 2026-09; "Icechunk vs Iceberg", 2026-10) is the
   clearest statement of where the Python datacube world is heading. It is
   worth reading at each gate.
+- The scientific data mesh post (2026-11-30) places Icechunk and Iceberg
+  as the open layers under a proprietary catalog and control plane, and
+  shows why virtual chunk sources need authorizing. What wxylib takes from
+  it is in [watch/earthmover-mesh.md](watch/earthmover-mesh.md).
 
 ## 4. Development Seed
 
