@@ -701,6 +701,35 @@ read), rustac 0.2.18, obstore 0.12.1, zarr 3.4.2. No new outside work on
 the flat tabular reference store was found; wxylib's own measurements are
 in m16. ESA EOPF and DestinE samples were not rechecked.
 
+### Delta 2026-12 (checked 2026-12-01)
+
+Only changes that touch a wxylib decision. terrio, RustGIS, math.gl,
+deck.gl and deck.gl-raster are logged twice weekly in
+[watch/opengeos.md](watch/opengeos.md) and [watch/visgl.md](watch/visgl.md).
+
+| # | Item | Change | What it touches |
+|---|------|--------|-----------------|
+| 1 | async-tiff, async-geotiff | No release (Rust 0.4.0); main has only dependency bumps. The `async-geotiff` crate on crates.io (0.14.0, 2026-12-01) is an unrelated project (mapseekai, a COG-to-XYZ tile renderer); Development Seed's async-geotiff is on PyPI only (0.5.1) | G1: if the GeoKey table is ported as a Rust crate, it cannot take that name |
+| 2 | zarrs | Still no release after 0.23.14; main has more breaking changes for 0.24: chunk caches merged into one `ChunkCache` (#541), sync and async memory stores unified (#542), `Sync`/`Async` API prefixes (#543), WASM `Send`/`Sync` handling (#545) | Budget a bump of wxy-zarr and the refs store when 0.24 lands; the WASM change may help rwarp-wasm-side Zarr reads |
+| 3 | Icechunk | 2.4.0 (2026-11-25) and 2.4.1: the Rust crate builds for `wasm32-unknown-unknown`; `icechunk-js` runs in browsers without cross-origin isolation headers; virtual chunks read through any `Storage` (`set_virtual_chunk_storage`), with the HTTP virtual chunk fetcher deprecated | LS3 and the m31 browser viewer: a browser page can now open an Icechunk store with virtual references directly, so the GHRSST and BRAN Icechunk builds become browser-readable without the flat table |
+| 4 | VirtualiZarr, virtual-tiff, kerchunk | Unchanged (2.8.0; 0.5.0; 0.2.10) | None |
+| 5 | zarr-conventions | `spatial` #15 (2026-11-27): with `multiscales`, `spatial:transform` and `spatial:shape` are disallowed at the top level and required on every `layout` item; `proj` and `spatial` add invalid-case tests (#30, #39) | `wxy-geozarr` emits no `multiscales` today; any overview output (m31 levels, byterefs `overview_of` arrays exported as GeoZarr) must put the transform per level |
+| 6 | CRS engines | terrio-crs 0.3.0 (2026-11-25) and 0.3.1 (2026-11-30): still 34 of 35 wxylib cases; deprecated EPSG codes now keep their own definition, as PROJ does. proj4rs 0.3.1 (2026-11-16): same verdicts as 0.3.0. proj-core 0.13.1 (patch). Rust Geodesy (0.15.0) and proj-wasm (npm 0.1.0) unchanged | core's `terrio-crs` feature still asks for 0.2.4; a bump to 0.3 is due when the trial resumes |
+| 7 | GDAL | No release since 3.13.3; 3.14 not out | Oracles keep tracking 3.14dev |
+| 8 | deck.gl-raster, zarr-layer, zarrita | deck.gl-raster 0.10.0 (2026-11-09). zarr-layer 0.12.0 (2026-11-06) and 0.12.1 render in projections registered with MapLibre, with an Antarctic polar stereographic demo (#105). zarrita 0.7.6 (2026-11-15) stops `FetchStore` downloading whole files when a server gives no Content-Length (#472) and honours the shard `index_location` (#466); 0.7.7 keeps one aborted read from cancelling a shared shard-index fetch (#477) | The m31 viewer and its measurements: gridlook and fourd pin zarrita 0.7.5, which has the whole-file read bug, so part of their first-view cost may be that bug rather than the missing plan; retest on 0.7.7 before quoting it |
+| 9 | roteiro-gis, gribberish | geotiff-core 0.11.1; gribberish 1.10.0 and 1.11.0 | Roles unchanged |
+| 10 | Apache SedonaDB | Unchanged (0.5.0) | None |
+| 12, 13 | terrio, gridr, rewrites | terrio 0.9.0 and 0.10.0, with warp progress and cancel on main (opengeos.md); gridr unchanged (0.7.0) | Shared-oracle comparisons for rwarp |
+
+Also: deck.gl 10.0.0-alpha.3 adds BitmapLayer `imageMapping`, compared
+with rwarp's mesh in visgl.md (2026-11-29); math.gl 5.0.0 publishes its
+projection engine. xpublish-tiles 0.13 adds point features in vector
+tiles; titiler-xarray 2.4.1; zarr 3.4.2 and obstore 0.12.1 unchanged.
+Earthmover's November posts are an explainer on zero-copy ingest and an
+Arraylake Zarr-to-Icechunk converter. No new outside work on the flat
+tabular reference store was found. ESA EOPF and DestinE samples were not
+rechecked.
+
 ## 16. Questions for gate 4
 
 1. **Upstream first (LS1).** Should we open the async-tiff georeferencing
