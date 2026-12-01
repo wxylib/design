@@ -1,0 +1,273 @@
+{
+ "versions": {
+  "cftime": "1.6.6",
+  "xarray": "2026.9.0",
+  "zarr": "3.4.2",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "gdal": "3.13.3"
+ },
+ "cftime": {
+  "days_2020-02-28_standard": {
+   "ok": [
+    "2020-02-29 23:10:00"
+   ],
+   "warnings": []
+  },
+  "days_2020-02-28_noleap": {
+   "ok": [
+    "2020-03-01 23:10:00"
+   ],
+   "warnings": []
+  },
+  "months_360_day": {
+   "ok": [
+    "2000-01-30 00:00:00",
+    "2000-02-30 00:00:00",
+    "2000-03-30 00:00:00",
+    "2001-02-30 00:00:00"
+   ],
+   "warnings": []
+  },
+  "months_standard": {
+   "error": "ValueError: 'months since' units only allowed for '360_day' calendar"
+  },
+  "years_noleap": {
+   "error": "ValueError: In general, units must be one of 'microseconds', 'milliseconds', 'seconds', 'minutes', 'hours', or 'days' (or select abbreviated versions of these).  For the '360_day' calendar, 'months' can also be u"
+  },
+  "date2num_months_360": {
+   "ok": 13.0,
+   "warnings": []
+  },
+  "utc_calendar": {
+   "error": "ValueError: calendar must be one of ['standard', 'gregorian', 'proleptic_gregorian', 'tai', 'noleap', 'julian', 'all_leap', '365_day', '366_day', '360_day'], got 'utc'"
+  },
+  "tai_calendar": {
+   "ok": [
+    "2000-01-01 00:00:00"
+   ],
+   "warnings": []
+  },
+  "none_calendar": {
+   "error": "ValueError: calendar must be one of ['standard', 'gregorian', 'proleptic_gregorian', 'tai', 'noleap', 'julian', 'all_leap', '365_day', '366_day', '360_day'], got 'none'"
+  },
+  "explicit_calendar": {
+   "error": "ValueError: calendar must be one of ['standard', 'gregorian', 'proleptic_gregorian', 'tai', 'noleap', 'julian', 'all_leap', '365_day', '366_day', '360_day'], got '126 kyr b.p.'"
+  }
+ },
+ "xarray": {
+  "days_standard": {
+   "ok": {
+    "dtype": "datetime64[ns]",
+    "index": "DatetimeIndex",
+    "values": [
+     "1970-01-01T00:00:00.000000000",
+     "1970-02-01T00:00:00.000000000",
+     "1970-03-01T00:00:00.000000000"
+    ]
+   },
+   "warnings": []
+  },
+  "days_noleap": {
+   "ok": {
+    "dtype": "object",
+    "index": "CFTimeIndex",
+    "values": [
+     "1970-01-01 00:00:00",
+     "1970-02-01 00:00:00",
+     "1970-03-01 00:00:00"
+    ]
+   },
+   "warnings": []
+  },
+  "days_360_day": {
+   "ok": {
+    "dtype": "object",
+    "index": "CFTimeIndex",
+    "values": [
+     "1970-01-01 00:00:00",
+     "1970-02-01 00:00:00",
+     "1970-03-01 00:00:00"
+    ]
+   },
+   "warnings": []
+  },
+  "months_standard": {
+   "error": "ValueError: unable to decode time units 'months since 1970-01-01' with \"calendar 'standard'\". Try opening your dataset with decode_times=False or installing cftime if it is not installed."
+  },
+  "months_360_day": {
+   "ok": {
+    "dtype": "object",
+    "index": "CFTimeIndex",
+    "values": [
+     "1970-01-01 00:00:00",
+     "1970-02-01 00:00:00",
+     "1970-03-01 00:00:00"
+    ]
+   },
+   "warnings": []
+  },
+  "years_standard": {
+   "error": "ValueError: unable to decode time units 'years since 1970-01-01' with \"calendar 'standard'\". Try opening your dataset with decode_times=False or installing cftime if it is not installed."
+  },
+  "days_year_1500_standard": {
+   "ok": {
+    "dtype": "object",
+    "index": "CFTimeIndex",
+    "values": [
+     "1500-01-01 00:00:00",
+     "1500-01-02 00:00:00"
+    ]
+   },
+   "warnings": [
+    "Unable to decode time axis into full numpy.datetime64 objects, continuing using cftime.datetime objects instead, reason: dates prior reform date (1582-10-15). T",
+    "Unable to decode time axis into full numpy.datetime64 objects, continuing using cftime.datetime objects instead, reason: dates prior reform date (1582-10-15). T"
+   ]
+  },
+  "days_utc": {
+   "error": "ValueError: unable to decode time units 'seconds since 2016-12-31 23:59:59' with \"calendar 'utc'\". Try opening your dataset with decode_times=False or installing cftime if it is not installed."
+  },
+  "encode_monthly_datetime64": {
+   "ok": {
+    "dtype": "int64",
+    "attrs": {
+     "units": "days since 2000-01-01 00:00:00",
+     "calendar": "proleptic_gregorian"
+    },
+    "values": [
+     0,
+     31,
+     60
+    ]
+   },
+   "warnings": []
+  },
+  "encode_daily_noleap": {
+   "ok": {
+    "dtype": "int64",
+    "attrs": {
+     "units": "days since 2000-01-01 00:00:00.000000",
+     "calendar": "noleap"
+    },
+    "values": [
+     0,
+     1,
+     2
+    ]
+   },
+   "warnings": []
+  },
+  "encode_monthly_360": {
+   "ok": {
+    "dtype": "int64",
+    "attrs": {
+     "units": "days since 2000-01-01 00:00:00.000000",
+     "calendar": "360_day"
+    },
+    "values": [
+     0,
+     30,
+     60
+    ]
+   },
+   "warnings": []
+  }
+ },
+ "zarr": {
+  "xarray_written_time": {
+   "data_type": "int64",
+   "attributes": {
+    "units": "days since 2000-01-01 00:00:00",
+    "calendar": "proleptic_gregorian"
+   }
+  },
+  "zarr_python_datetime64_data_type": {
+   "ok": {
+    "name": "numpy.datetime64",
+    "configuration": {
+     "unit": "D",
+     "scale_factor": 1
+    }
+   },
+   "warnings": []
+  },
+  "xarray_reads_native_datetime64": {
+   "ok": {
+    "dtype": "datetime64[D]",
+    "values": [
+     "2000-01-01",
+     "2000-02-01",
+     "2000-03-01"
+    ],
+    "attrs": {}
+   },
+   "warnings": []
+  }
+ },
+ "gdal": {
+  "mdim_time": {
+   "unit": "days since 2000-01-01",
+   "dim_type": "TEMPORAL",
+   "calendar_attr": "noleap",
+   "values": [
+    "0",
+    "31",
+    "59"
+   ]
+  },
+  "subset_numeric_31_59": {
+   "ok": [
+    31,
+    59
+   ],
+   "warnings": []
+  },
+  "subset_iso_2000-02-01": {
+   "error": "RuntimeError: Non numeric bound in subset specification."
+  },
+  "classic_metadata": {
+   "NETCDF_DIM_time_DEF": "{3,4}",
+   "NETCDF_DIM_time_VALUES": "{0,31,59}",
+   "time#calendar": "noleap",
+   "time#units": "days since 2000-01-01"
+  },
+  "classic_band1": {
+   "NETCDF_DIM_time": "0"
+  },
+  "zarr_xarray_written": {
+   "ok": {
+    "dtype": "Int64",
+    "unit": "days since 2000-01-01 00:00:00",
+    "dim_type": "",
+    "structural_info": {
+     "COMPRESSOR": "{ \"name\": \"zstd\", \"configuration\": { \"level\": 0, \"checksum\": false } }"
+    },
+    "values": [
+     0,
+     31,
+     60
+    ]
+   },
+   "warnings": []
+  },
+  "zarr_native_datetime64": {
+   "ok": {
+    "dtype": "Int64",
+    "unit": "",
+    "dim_type": "",
+    "structural_info": {
+     "data_type.name": "numpy.datetime64",
+     "data_type.unit": "D",
+     "data_type.scale_factor": "1",
+     "COMPRESSOR": "{ \"name\": \"zstd\", \"configuration\": { \"level\": 0, \"checksum\": false } }"
+    },
+    "values": [
+     10957,
+     10988,
+     11017
+    ]
+   },
+   "warnings": []
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "cftime": "1.6.6",
+ "360_day": {
+  "rows": 25903,
+  "n_min": -600000,
+  "n_max": 600000,
+  "mismatches": 0,
+  "first": []
+ },
+ "noleap": {
+  "rows": 25903,
+  "n_min": -600000,
+  "n_max": 600000,
+  "mismatches": 0,
+  "first": []
+ },
+ "all_leap": {
+  "rows": 25903,
+  "n_min": -600000,
+  "n_max": 600000,
+  "mismatches": 0,
+  "first": []
+ },
+ "julian": {
+  "rows": 25903,
+  "n_min": -600000,
+  "n_max": 600000,
+  "mismatches": 0,
+  "first": []
+ },
+ "paleo_126k": {
+  "rows": 25903,
+  "step_errors": 0
+ }
+}

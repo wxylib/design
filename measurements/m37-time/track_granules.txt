@@ -1,0 +1,16 @@
+trips0: 1500 fixes, 1497 segments, total dt 20691591 s
+
+utc_day : 1737 pieces; 240 segments split; total dt 20691591 s; conserved: TRUE 
+     granule     dt
+1 2001-01-01  85191
+2 2001-01-02 259200
+3 2001-01-03 259200
+4 2001-01-04 259200
+utc_month : 1503 pieces; 6 segments split; total dt 20691591 s; conserved: TRUE 
+   granule      dt
+1 2001 Feb 7257600
+2 2001 Jan 7861191
+3 2001 Mar 5572800
+
+solar day at the first fix: 2001-01-01 [42.38S 115.28E] 
+solar day unit with two locations: error: 'length = 2' in coercion to 'logical(1)' 

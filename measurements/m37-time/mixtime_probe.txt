@@ -1,0 +1,29 @@
+mixtime 0.5.2 
+
+<mixtime[4]>
+[1] 2026     2026 Q1  2026 Feb 2026 W08
+as.numeric (chronons since each chronon's 1970 epoch): 56 224 673 2929 
+start: 2026-01-01 2026-01-01 2026-02-01 2026-02-16 
+end:   2027-01-01 2026-04-01 2026-03-01 2026-02-23 
+as CF: days since 1970-01-01, bounds per element:
+     label start   end
+1     2026 20454 20819
+2  2026 Q1 20454 20544
+3 2026 Feb 20485 20513
+4 2026 W08 20500 20507
+
+yearmonth 2000 Jan..Mar as.numeric: 360 361 362 
+
+Gregorian day->year, days 0..1500:
+List of 2
+ $ steps_not_one: int 0
+ $ max_mod      : num 365
+Symmetry454 day->year, days 0..1500 (a year has 364 or 371 days):
+List of 2
+ $ steps_not_one: int 32
+ $ max_mod      : num 419
+  day year_index mod prev_mod
+1  25          0  35       27
+2  60          0  56       69
+3 116          0 140      111
+4 151          0 140      174
