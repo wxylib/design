@@ -59,6 +59,31 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-02 (terrio 0.11.0, terrio-crs 0.3.1, RustGIS v0.9.0)
+
+terrio 0.11.0 and terrio-crs 0.3.1 are on crates.io (2026-11-30); 59
+commits since the 2026-11-29 entry, from Nicolas Karasiak (25), Qiusheng
+Wu (14), Rafael Barbedo and others; none from Michael.
+- **Release:** 0.11.0 ships the warp progress and cancel callback, now
+  also in Python and JavaScript (#1428), a native worker budget for Rust
+  applications (#1417), `lookup_crs(authority, code)` and GCP residuals;
+  breaking changes are mostly CLI and Python (multi-value options, COGs of
+  three JPEG Byte bands written as YCbCr as GDAL does).
+- **terrio-crs:** 0.3.1 is fixes (heights through a prime meridian
+  rotation, coordinate bits kept through null operations, PROJJSON for
+  Robinson). wxylib's CRS cases rerun on main, with and without the
+  fallback: same verdicts, still 34 of 35.
+- **Meets wxylib:** VRT bands read their descriptions, metadata domains,
+  scale, offset and unit (#1470), as do `.aux.xml` sidecars (#1472); warp
+  with source and destination alpha bands matching GDAL (#1445); GDAL
+  `.ovr` sidecars read for every raster format (#1453); incremental
+  NetCDF-4 writes and append (#1443); the GDAL performance matrix now
+  covers netCDF, HDF5, GRIB2, JPEG 2000 and reads through S3 clients.
+  `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** v0.9.0 (2026-11-30), on terrio-crs 0.3.0; since then
+  mostly layout and labelling work.
+
 ### 2026-11-29 (no releases; warp progress and cancel, VRT nodata fix)
 
 No terrio release after 0.10.0 (crates.io: terrio 0.10.0, terrio-crs
