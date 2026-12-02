@@ -209,6 +209,10 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-02.** math.gl 5.0.6 (patch); no deck.gl release after
+  10.0.0-alpha.3, and its CRS path still uses the default
+  `projectionEngine`; no deck.gl-raster release after 0.10.0 (dependency
+  bumps only). No trigger fired.
 - **2026-11-29. Trigger fired, in part: a raster reprojection API in
   deck.gl.** deck.gl 10.0.0-alpha.3 (npm 2026-11-29) ships BitmapLayer
   `imageMapping` (#11031, with typed meshes #11030): an image whose
