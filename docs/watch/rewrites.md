@@ -46,6 +46,13 @@ the comparison is sharpest there. Findings at the first pass:
    (fixtures' `oracles` workflow) run against both is the cheapest
    cross-check either project can get. That is an offer for Michael to
    make, not a dependency.
+5. **The C dependencies are being ported too, as drop-in libraries.**
+   A set of experimental, agent-built Rust ports (libtiff, libtiff plus
+   its codecs, libgeotiff and a PROJ subset, and libaec; section 5.1)
+   keep the C ABI so that existing C consumers load them unchanged. They
+   are conformance assets for the reference library's own stack, not
+   parts for wxylib's spine. Their value to wxylib is as independent
+   oracles and as lists of upstream divergences with test cases.
 
 ## 2. Parts of the warper
 
@@ -103,12 +110,85 @@ note point to it instead of repeating it.
 |---|---|---|
 | A. Warper | W1-W10 | this note |
 | B. CRS and transforms | definitions, operation selection, datum grids, WKT/PROJJSON | [crs-coverage.md](crs-coverage.md) |
-| C. Formats and drivers | TIFF/COG, HDF5/netCDF, GRIB, Zarr, LERC, COPC | [roteiro.md](roteiro.md), doc 04 section 6 |
+| C. Formats and drivers | TIFF/COG, HDF5/netCDF, GRIB, Zarr, LERC, COPC; C dependencies (libtiff, libgeotiff, libaec, GEOS) | [roteiro.md](roteiro.md), doc 04 section 6; drop-in ports in section 5.1 |
 | D. Rasterize and zonal | burn rules, all-touched, coverage weights, zonal statistics | doc 04 section 9 row controlledburn; to add |
 | E. Composition | VRT, mosaic, multidimensional VRT, vector VRT, `vrt://`, pipelines | doc 04 section 10.1; [m25](../m25-vrt-engine.md) section 2 (inventory, 2026-11-05) |
 | F. Virtual file systems | URL schemes, range reads, chained paths | m09 section 4 |
 | G. Algorithms and CLI | algorithm registry, `gdal`-style CLI, terrain, contour, polygonize | m09; [opengeos.md](opengeos.md) |
 | H. Overviews and tiling | overview kernels, tile matrix sets, COG layout | to add |
+
+### 5.1 Area C, first pass: drop-in ports of the C dependencies (2026-12-03)
+
+Four experimental repositories, announced together on 2026-12-02, port
+C libraries that sit underneath the reference library. Three were
+readable on 2026-12-03; the GEOS port returned 404. Each repository
+says it is experimental, and two say there is no plan to update them.
+Nothing here was built or run for this note: every number below is as
+reported in the repositories.
+
+**Parts.** C1 TIFF container (IFDs, striles, BigTIFF); C2 codecs (deflate,
+LZW, zstd, LZMA, JPEG, WebP, LERC, CCITT); C3 GeoTIFF keys and
+normalisation; C4 CRS lookup (EPSG, `proj.db`); C5 adaptive entropy
+coding (AEC, the SZIP filter in HDF5 and CCSDS packing in GRIB2); C6
+geometry predicates and overlay (GEOS).
+
+| Repository | Ports | Parts | Size | Licence as stated | How it was made | Tests and oracle |
+|---|---|---|---|---|---|---|
+| [libtiff-rs-exp](https://github.com/schwehr/libtiff-rs-exp) | libtiff 4.7.2 | C1, C2 (built-in codecs in Rust; deflate, zstd, LZMA, JPEG, WebP, LERC, JBIG through the system C libraries) | about 115k lines of Rust, 6 crates, about 350 unit tests | libtiff's own licence, kept verbatim | Staged plan (PRD, PLAN, TASKS, BUGS files), a code review by four models at each of 8 stages, 72 commits in one day by a builder account | Drop-in `libtiff.so.6` with the exact 204-symbol export set; differential tests against the system library; downstream checks with GDAL 3.13.2, ImageMagick, Pillow, OpenCV; fuzzing |
+| [libtiff-rs-experimental](https://github.com/schwehr/libtiff-rs-experimental) | libtiff 4.7.2, libgeotiff 1.7.4, the 7 codec libraries, a read-only SQLite and a PROJ subset | C1-C4 | about 500k lines of Rust, 18 crates, about 1,000 unit tests, no external crates | Apache-2.0, corporate copyright, NOTICE says clean-room from public specifications | Same staged method, squashed into 2 commits | `diff-harness` crate loads the system C libraries as the oracle; 98-100% line coverage gates; GDAL 3.13.2 run with both libraries preloaded: `gdalinfo -checksum` identical, COG translate and bilinear warp give the same checksums |
+| [libaec-rs-exp](https://github.com/schwehr/libaec-rs-exp) | libaec 1.1.8 | C5 | about 5.5k lines of Rust, safe core (`forbid(unsafe_code)`) | libaec's BSD-2-Clause, upstream authors kept | 2 commits | CCSDS 121.0-B-3 sample data, upstream C tests against the drop-in `libaec`/`libsz`, HDF5 SZIP filter and ecCodes round trips both ways |
+| geos-rs-experimental | GEOS | C6 | not readable (404 on 2026-12-03) | - | - | - |
+
+**Shape.** The target is the C ABI: same SONAME, symbol set, headers,
+pkg-config and CMake files, so a C program (GDAL included) picks the
+port up without a rebuild. The Rust APIs underneath are synchronous
+(`read_at`/`write_at` over a file, descriptor, memory or callback) and
+none uses `object_store`, async-tiff or zarrs. The crates are path
+dependencies inside each workspace and are not on crates.io.
+
+**Relation to existing crates.**
+
+| Part | Existing Rust crates | What the ports add |
+|---|---|---|
+| C1 TIFF | async-tiff (wxylib's engine), image-rs `tiff`, roteiro-gis `tiff-reader`/`tiff-writer` ([roteiro.md](roteiro.md)), and several 2026 newcomers (`rusty_tiff`, `oxiarc-tiff`, `fast-tiff-lib`, the Verus-verified `verilith-tiff`) | Full libtiff behaviour, including writing, directory rewriting and the exotic codecs; nothing async or range-based |
+| C2 LERC | roteiro-gis `lerc-reader`/`lerc-writer` (checked against libLerc; the planned zarrs codec, core#27) | A second, independent pure-Rust LERC v1 and v2.0-v4.0 decoder and encoder, and a reported out-of-bounds read in libLerc 4.1.0 on truncated LERC1 blobs |
+| C2 deflate, zstd, LZMA, JPEG, WebP | zlib-rs, miniz_oxide, ruzstd, lzma-rs, zune-jpeg, image-webp | Nothing wxylib needs |
+| C3 GeoTIFF keys | roteiro-gis `geotiff-core`, async-geotiff (Python) | libgeotiff's C API and `listgeo`; no PROJJSON |
+| C4 CRS | proj4rs, terrio-crs, roteiro-gis `proj-core`, Rust Geodesy ([crs-coverage.md](crs-coverage.md)) | `proj-lite-rs`: about 30 projections and EPSG lookup through its own read-only `proj.db` reader. Another engine inside a larger workspace, the same position terrio-crs started from |
+| C5 AEC | `rust-aec`, `fieldglass-aec`, `tensogram-szip`, `oxiarc-szip`, `grib-aec` on crates.io | An encoder, random access by reference sample interval (`Decoder::seek`, `decode_range`) and the SZIP C API |
+| C6 GEOS | `geo` (pure Rust), `geos` (bindings) | Unknown |
+
+**What it means for wxylib and the hypertidy crates.**
+
+1. *Adopt nothing.* The ports aim at the C ABI and are declared
+   unmaintained; wxylib's parts are Rust APIs over byte ranges. The
+   spine (async-tiff, zarrs, async-hdf5) and the movement layer (rwarp,
+   controlledburn-rs, bigcurve-rs, vaster) have no overlap with them
+   today: none warps, rasterises or computes coverage.
+2. *Use them as oracles.* Code written this way is cheap; what lasts is
+   a corpus, a question and the reference answer. The differential
+   harnesses and the upstream-divergence lists (11 libtiff entries,
+   each with a named test) are the reusable part. Divergences that touch
+   wxylib's reads, such as tile size on 3D tiles and forward LZW seeks,
+   are candidates for oracle-case entries in fixtures
+   ([m27](../m27-oracle-harness.md)).
+3. *LERC (core#27).* When the zarrs LERC codec is built from
+   `lerc-reader`, `lerc-rs` is a second decoder to compare against,
+   next to libLerc. Its truncated-blob case is a test input.
+4. *SZIP (m23 section 3.3).* The HDF5 codec map needs an SZIP decoder.
+   Five crates.io crates already decode AEC in pure Rust, so the choice
+   is among them; libaec-rs-exp's CCSDS sample data and its
+   random-access decoding are a test corpus and a reference for a range
+   read inside one chunk.
+5. *Same question, other answer.* The drop-in route replaces a library
+   under the reference library and keeps its C API; wxylib looks for
+   modules that do not exist yet ([m09](../m09-missing-modules.md)).
+   Both depend on the same thing: an oracle anyone can rerun.
+
+**Triggers for more than a row.** The GEOS port becomes readable (C6
+touches controlledburn-rs's DE-9IM per cell); any of the four is
+published as a crate or gains a maintainer; `proj-lite-rs` or `lerc-rs`
+is split out on its own.
 
 ## 6. Refresh
 
@@ -130,6 +210,12 @@ note point to it instead of repeating it.
 
 ## 7. Log
 
+- **2026-12-03 (C dependencies).** Section 5.1: first pass of area C
+  for drop-in Rust ports of libtiff, libgeotiff with codecs and a PROJ
+  subset, and libaec (all experimental, agent-built, announced
+  2026-12-02). Read from source at libtiff-rs-exp 21db165,
+  libtiff-rs-experimental f099d43, libaec-rs-exp c597248;
+  geos-rs-experimental returned 404. Not built here. Summary item 5.
 - **2026-11-07 (VRTMate).** Added Postholer's VRTMate (JavaScript,
   2026-01-02) to area E: a browser footprint index over a classic VRT,
   the earliest of the browser classic-mosaic readers. Note
