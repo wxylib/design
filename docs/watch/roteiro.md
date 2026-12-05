@@ -188,6 +188,14 @@ crates and moves any row whose trigger has fired.
 
 ## 8. Log
 
+### 2026-12-03
+
+Two more pure-Rust LERC and TIFF implementations appeared as
+experimental drop-in ports of libtiff and libLerc
+([rewrites.md](rewrites.md) section 5.1). They do not change the
+pickups: `lerc-reader` stays the LERC codec source (core#27), and the
+ports' `lerc-rs` becomes a second decoder to compare against.
+
 ### 2026-10-31
 
 First assessment, then the adoption schedule in section 7 with its
