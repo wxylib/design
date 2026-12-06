@@ -75,7 +75,7 @@ Karasiak (12); none from Michael.
   (#1527, #1528), which is the browser read comparison wxylib's web pages
   would want. `docs/conformance.md` unchanged.
 - **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
-- **RustGIS:** v0.10.0 (2026-12-04), still on terrio-crs 0.3.0; COG
+- **RustGIS:** v0.10.0 (2026-12-06), still on terrio-crs 0.3.0; COG
   windows read in the web app (#3928), Zarr 2 `fixedscaleoffset` (#3897).
 
 ### 2026-12-02 (terrio 0.11.0, terrio-crs 0.3.1, RustGIS v0.9.0)
