@@ -209,6 +209,9 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-06.** No release of math.gl after 5.0.6, of deck.gl after
+  10.0.0-alpha.3 or of deck.gl-raster after 0.10.0; deck.gl's CRS path
+  unchanged and no deck.gl-raster commits. No trigger fired.
 - **2026-12-02.** math.gl 5.0.6 (patch); no deck.gl release after
   10.0.0-alpha.3, and its CRS path still uses the default
   `projectionEngine`; no deck.gl-raster release after 0.10.0 (dependency

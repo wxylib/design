@@ -59,6 +59,25 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-06 (terrio 0.12.0, terrio-crs 0.3.2, RustGIS v0.10.0)
+
+terrio 0.12.0 and terrio-crs 0.3.2 are on crates.io (2026-12-06); 41
+commits since the 2026-12-02 entry, from Qiusheng Wu (29) and Nicolas
+Karasiak (12); none from Michael.
+- **terrio-crs:** 0.3.2 adds PROJJSON for Robinson and declared ESRI
+  identifiers (#1441). wxylib's CRS cases rerun on main, with and without
+  the fallback: same verdicts, still 34 of 35.
+- **Meets wxylib:** Zarr writes honour GDAL's `COMPRESS` creation option;
+  `unscale` of a VRT applies the VRT's declared scale and offset, as GDAL
+  does; `translate` copies dataset metadata as `gdal_translate` does;
+  the performance matrix now also times terrio's Rust API and its
+  WebAssembly modules against geotiff.js, zarrita and hyparquet in Node
+  (#1527, #1528), which is the browser read comparison wxylib's web pages
+  would want. `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** v0.10.0 (2026-12-04), still on terrio-crs 0.3.0; COG
+  windows read in the web app (#3928), Zarr 2 `fixedscaleoffset` (#3897).
+
 ### 2026-12-02 (terrio 0.11.0, terrio-crs 0.3.1, RustGIS v0.9.0)
 
 terrio 0.11.0 and terrio-crs 0.3.1 are on crates.io (2026-11-30); 59
