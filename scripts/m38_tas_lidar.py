@@ -10,8 +10,13 @@ Prints a table per project (year, tiles, area, nominal pulse density,
 download route), union areas by capture era over land, and a size
 estimate for the whole point holding; writes docs/img/m38-coverage.png.
 
-    micromamba create -n geo -c conda-forge python=3.12 gdal=3.12 numpy matplotlib
+Needs osgeo.gdal, numpy and matplotlib. In an image with GDAL and its
+Python bindings already in a uv venv (gdal-r-ci's /opt/gdal-py):
+
+    uv pip install --python /opt/gdal-py/bin/python matplotlib
     python scripts/m38_tas_lidar.py
+
+Elsewhere, osgeo.gdal has no PyPI wheel; conda-forge `gdal` provides it.
 """
 
 import collections
