@@ -1,6 +1,6 @@
 # m38: Tasmanian lidar, where it is and how to reach it
 
-Status: musing, 2026-12-08. A survey of lidar holdings for Tasmania, how
+Status: musing, 2026-12-08; pilot project and home decided (section 8). A survey of lidar holdings for Tasmania, how
 each can be read, whether it can be re-hosted, and a staged plan. Nothing
 is built from it; the pilot in section 7 becomes work only if chosen.
 Numbers and the figure come from `scripts/m38_tas_lidar.py`; the access
@@ -217,14 +217,44 @@ and ellipsoidal sets; ICSM 2.0 also allows AVWS heights. Mixing eras
 needs the GDA94 to GDA2020 shift (about 1.8 m) and AUSGeoid2020; the
 catalogue carries both CRS fields per tile.
 
-## 8. Open
+## 8. Decided and open
+
+Decided (2026-12-08):
+
+- **Pilot project: Hobart City 2023/24** (20 km2, 10 pulses/m2, RIEGL
+  LMS-Q1560, GDA2020 MGA55 with AHD and ellipsoidal sets). Its index
+  entry lists no download route, so the tiles come from Elvis if they
+  have reached it, otherwise from Land Tasmania on request, and its
+  licence is confirmed before anything is published.
+- **Home: the `banksia` collection on Source Cooperative**
+  (`source.coop/mdsumner/banksia`, openly licensed Australian spatial
+  data from state custodians, joined nationally where states publish the
+  same kind). Lidar becomes one more dataset folder there, so the layout
+  follows banksia's conventions rather than the LIST mirror's:
+
+      lidar/README.md                       sources, licences, attribution, reading
+      lidar/state=TAS/<project>/<tile>.copc.laz
+      lidar/tiles.parquet                   the section 6 B catalogue: one row per
+                                            tile, held or not (footprint, project,
+                                            year, density, CRS, vertical datum,
+                                            licence, source URL, size, checksum)
+      manifest/harvest.csv                  one row per converted source tile
+      stac/                                 one collection, one item per tile
+                                            (pointcloud extension)
+
+  banksia's single-CRS rule (GDA2020) holds natively for the pilot
+  (EPSG:7855 plus AHD); points are not reprojected. Older GDA94 projects,
+  if mirrored later, keep their native CRS in the file and state it in
+  the catalogue, because reprojecting a point cloud rewrites every
+  coordinate and loses the source's quantisation. That exception is
+  written in the dataset README. A `state=` partition leaves room for
+  other states' open lidar later.
+
+Open:
 
 - Is the Elvis catalogue usable by scripts without the web app's
   headers, and where do Tasmanian files live (probe step 2)?
 - Licence of each 2022-24 project, and whether they will reach Elvis.
-- Which pilot project: Hobart City 2023/24 or Mount Wellington 2011.
-- Home: a new Source Cooperative product beside the LIST mirror, or a
-  `lidar/` prefix inside it.
 - Whether the Sustainable Timber Tasmania projects carry any condition
   beyond attribution.
 
