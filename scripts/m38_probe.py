@@ -20,14 +20,24 @@ Each step prints what it found; nothing is written except under --out.
 5. With --convert, translate the LAZ from step 3 to COPC with
    writers.copc and report the size of both.
 
-    micromamba create -n geo -c conda-forge python=3.12 pdal python-pdal gdal
-    python scripts/m38_probe.py --out /tmp/m38
+PDAL is used when `pdal` is on PATH. Without it, headers are read with
+laspy (lazrs backend) by HTTP range requests, and step 5 prints the PDAL
+container command instead of running it. So a uv environment is enough:
+
+    uv venv --system-site-packages m38 && uv pip install --python m38/bin/python "laspy[lazrs]" requests
+    m38/bin/python scripts/m38_probe.py --out /tmp/m38
+
+or, in an image that already has a uv venv (gdal-r-ci's /opt/gdal-py):
+
+    uv pip install --python /opt/gdal-py/bin/python "laspy[lazrs]" requests
 """
 
 import argparse
+import io
 import json
 import os
 import re
+import shutil
 import subprocess
 import urllib.error
 import urllib.parse
@@ -57,16 +67,41 @@ def links(html, suffix):
     return sorted(set(re.findall(r'href="([^"]+%s)"' % re.escape(suffix), html, re.I)))
 
 
+PDAL_IMAGE = "docker://pdal/pdal:latest"
+
+
 def pdal_info(url, reader):
-    out = subprocess.run(["pdal", "info", "--metadata", "--driver", "readers.%s" % reader, url],
-                         capture_output=True, text=True)
-    if out.returncode:
-        return "pdal failed: " + out.stderr.strip()[:300]
-    md = json.loads(out.stdout)["metadata"]
-    keep = ("count", "minor_version", "dataformat_id", "scale_x", "minx", "maxx", "miny", "maxy", "copc")
-    info = {k: md.get(k) for k in keep}
-    info["srs"] = (md.get("srs") or {}).get("horizontal", "")[:80]
-    return info
+    if shutil.which("pdal"):
+        out = subprocess.run(["pdal", "info", "--metadata", "--driver", "readers.%s" % reader, url],
+                             capture_output=True, text=True)
+        if out.returncode:
+            return "pdal failed: " + out.stderr.strip()[:300]
+        md = json.loads(out.stdout)["metadata"]
+        keep = ("count", "minor_version", "dataformat_id", "scale_x", "minx", "maxx", "miny", "maxy", "copc")
+        info = {k: md.get(k) for k in keep}
+        info["srs"] = (md.get("srs") or {}).get("horizontal", "")[:80]
+        return info
+    return laspy_info(url, reader)
+
+
+def laspy_info(url, reader):
+    """Header facts with laspy: COPC through CopcReader (range reads of
+    header and hierarchy), plain LAZ from the first MB by one range read."""
+    import laspy
+
+    if reader == "copc":
+        with laspy.CopcReader.open(url) as r:
+            h = r.header
+            extra = {"copc": True, "root_page_entries": len(r.root_page.entries)}
+    else:
+        _, _, body = get(url, headers={"Range": "bytes=0-1048575"})
+        h = laspy.LasHeader.read_from(io.BytesIO(body))
+        extra = {"copc": False}
+    wkt = [v for v in h.vlrs if getattr(v, "record_id", None) == 2112]
+    return dict(count=h.point_count, version=str(h.version), dataformat_id=h.point_format.id,
+                scale_x=float(h.scales[0]), minx=float(h.mins[0]), maxx=float(h.maxs[0]),
+                miny=float(h.mins[1]), maxy=float(h.maxs[1]),
+                srs=(wkt[0].string[:80] if wkt else ""), **extra)
 
 
 def main():
@@ -115,7 +150,14 @@ def main():
                 laz = os.path.join(a.out, os.path.basename(urllib.parse.urlparse(url).path))
                 copc = laz.replace(".laz", ".copc.laz")
                 urllib.request.urlretrieve(url, laz)
-                subprocess.run(["pdal", "translate", laz, copc, "--writer", "copc"], check=True)
+                cmd = ["pdal", "translate", laz, copc, "--writer", "copc"]
+                if not shutil.which("pdal"):
+                    if shutil.which("apptainer"):
+                        cmd = ["apptainer", "exec", PDAL_IMAGE] + cmd
+                    else:
+                        print("  no pdal or apptainer; run:", " ".join(cmd))
+                        return
+                subprocess.run(cmd, check=True)
                 print("  LAZ", os.path.getsize(laz), "bytes; COPC", os.path.getsize(copc), "bytes")
 
     print("4. TERN Warra 2023 terrestrial COPC")
