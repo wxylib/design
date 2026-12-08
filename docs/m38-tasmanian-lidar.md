@@ -120,15 +120,22 @@ read in place today; `gdalinfo` on the 2 m DEM over HTTP returns its
 full structure (457,618 x 284,791, 10 overviews) in seconds. This is the
 ground surface a point pipeline samples against (P2 below).
 
-**TERN.** HTTPS file listing; the Warra scans are already COPC, so if
-the host answers range requests they read in place now. The probe checks
-this.
+**TERN.** Checked by the probe: the Warra 2023 listing is open (95
+single-scan COPC files under `Processed_Data/`), the files need a TERN
+API key (401 without, `X-Api-Key` header with), and with the key they
+answer range requests (206). One scan: 23,679,252 points, LAS 1.4 PDRF
+7, scale 0.25 mm, COPC info VLR present, no CRS, and bounds within about
+400 m of the origin: each scan is in the scanner's own frame, so the
+scans need the RiSCAN registration before they share coordinates. This
+is the one Tasmanian lidar already readable in place, with a key, and a
+natural case for the R1 sensor-frame rung of m08 section 2.
 
-**Hosts not reachable from the sessions that wrote this.** The LIST,
-Land Tasmania (nre.tas.gov.au), Elvis, TERN, AADC and OpenTopography
-hosts are outside the cloud network allowlist, so their behaviour
-(listing, ranges, refusals) is unverified here. `scripts/m38_probe.py`
-checks each and is meant to run on a machine that can reach them.
+**Probe results for the other hosts.** Run from a machine outside the
+cloud allowlist (2026-12-08): the LIST public folder and the Elvis
+catalogue both answer 403 to scripted requests, with or without a named
+User-Agent. Elvis is therefore order-only for scripts, and the tile
+catalogue (option B) is built from one Elvis order's file list per
+project rather than from the catalogue endpoint.
 
 ## 5. Re-hosting rights
 
@@ -252,8 +259,7 @@ Decided (2026-12-08):
 
 Open:
 
-- Is the Elvis catalogue usable by scripts without the web app's
-  headers, and where do Tasmanian files live (probe step 2)?
+- Where Elvis keeps the Tasmanian files (an order's links will show).
 - Licence of each 2022-24 project, and whether they will reach Elvis.
 - Whether the Sustainable Timber Tasmania projects carry any condition
   beyond attribution.
