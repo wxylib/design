@@ -30,6 +30,10 @@ container command instead of running it. So a uv environment is enough:
 or, in an image that already has a uv venv (gdal-r-ci's /opt/gdal-py):
 
     uv pip install --python /opt/gdal-py/bin/python "laspy[lazrs]" requests
+
+TERN's data host answers 401 without an API key: create one at
+account.tern.org.au and export TERN_API_KEY (sent as X-Api-Key, to
+tern.org.au hosts only).
 """
 
 import argparse
@@ -52,8 +56,17 @@ WARRA = "https://data.tern.org.au/EcosystemProcesses/supersites/Terrestrial_LiDA
 UA = {"User-Agent": "m38-probe/0.2 (lidar access survey)"}
 
 
+def auth(url):
+    """TERN's data host wants an API key (account.tern.org.au, "Create API
+    key"); pass it as TERN_API_KEY. Sent only to tern.org.au hosts."""
+    key = os.environ.get("TERN_API_KEY")
+    if key and urllib.parse.urlparse(url).hostname.endswith("tern.org.au"):
+        return {"X-Api-Key": key}
+    return {}
+
+
 def get(url, method="GET", headers=None):
-    req = urllib.request.Request(url, method=method, headers={**UA, **(headers or {})})
+    req = urllib.request.Request(url, method=method, headers={**UA, **auth(url), **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, dict(r.headers), r.read() if method == "GET" else b""
@@ -88,23 +101,20 @@ def pdal_info(url, reader):
 
 
 def laspy_info(url, reader):
-    """Header facts with laspy: COPC through CopcReader (range reads of
-    header and hierarchy), plain LAZ from the first MB by one range read."""
+    """Header facts with laspy from the first MB, fetched by one range read
+    (with the TERN key where needed). COPC is recognised by its info VLR."""
     import laspy
 
-    if reader == "copc":
-        with laspy.CopcReader.open(url) as r:
-            h = r.header
-            extra = {"copc": True, "root_page_entries": len(r.root_page.entries)}
-    else:
-        _, _, body = get(url, headers={"Range": "bytes=0-1048575"})
-        h = laspy.LasHeader.read_from(io.BytesIO(body))
-        extra = {"copc": False}
+    code, _, body = get(url, headers={"Range": "bytes=0-1048575"})
+    if code not in (200, 206):
+        return "HTTP %d%s" % (code, " (set TERN_API_KEY)" if code == 401 and "tern.org.au" in url else "")
+    h = laspy.LasHeader.read_from(io.BytesIO(body))
     wkt = [v for v in h.vlrs if getattr(v, "record_id", None) == 2112]
+    copc = any(getattr(v, "user_id", "") == "copc" for v in h.vlrs)
     return dict(count=h.point_count, version=str(h.version), dataformat_id=h.point_format.id,
                 scale_x=float(h.scales[0]), minx=float(h.mins[0]), maxx=float(h.maxs[0]),
                 miny=float(h.mins[1]), maxy=float(h.maxs[1]),
-                srs=(wkt[0].string[:80] if wkt else ""), **extra)
+                srs=(wkt[0].string[:80] if wkt else ""), copc=copc)
 
 
 def main():
