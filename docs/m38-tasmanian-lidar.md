@@ -165,10 +165,35 @@ recent projects are about ten times denser than section 3's estimate
 assumed (the whole Hobart City project is near 16 GB), and COPC costs a
 little space rather than saving it.
 
-The order zip does not name the source objects it was assembled from.
-The web app's catalogue response does (`file_url` per tile), so the
-source location can be read from a browser session once, and then
-checked for anonymous or requester-pays access.
+**The source stores.** The web app's catalogue response names each
+tile's source object. Tasmanian holdings are in `s3://tas-elvis`
+(`elevation/lidar/z55/<survey>/<survey>-C1-AHD_<tile>_GDA2020_55.laz`,
+`elevation/1m-dem/z55/<survey>/...tif`, and the statewide 2 m DEM under
+`elevation/2m-dem/z55/mosaics/`); Geoscience Australia's are in
+`s3://ga-elvis` (`elevation/lidar/ausgeoid/z55/...zip`, 1 m DEMs, the
+SRTM 1 second COGs, aerial photography); NSW's are in `s3://nsw-elvis`.
+All are in ap-southeast-2 and flagged requester-pays: S3 answers
+anonymous requests with "Anonymous users cannot invoke requests against
+Requester Pays buckets". Requester-pays is not open access, though. A
+fresh IAM user in another account, with its own policy allowing
+`s3:ListBucket` and `s3:GetObject` on these buckets, gets a bare
+"Access Denied" for a ranged GET of a published Hobart City key with
+the requester-pays flag (2026-12-08), the form S3 gives when the
+bucket's own policy does not grant a cross-account caller. The buckets
+are therefore private to Geoscience Australia; Elvis reads them with its
+own role (the catalogue's thumbnail links are presigned by temporary
+`ASIA...` credentials carrying `x-amz-request-payer=requester`) and
+delivers copies as order zips.
+
+So the bytes cannot be read in place from the source today. What is
+public is the catalogue entry per tile (source key, name, size,
+last-modified date, WGS84 bbox) and, per order, an anonymous
+range-readable delivery zip whose Tasmanian LAZ members are stored
+uncompressed. The index of section 6 B can carry the source keys and
+catalogue facts now, with an order route; reading in place from the
+source needs one change by Geoscience Australia: a bucket policy that
+grants `s3:GetObject` and `s3:ListBucket` to any principal, which with
+requester-pays already set costs them nothing.
 
 ## 5. Re-hosting rights
 
@@ -215,8 +240,10 @@ likely smaller.
 source tile, with the catalogue of B as the index. Only after C shows
 use and Land Tasmania has been told.
 
-**F. Ask upstream.** Raise COPC with Land Tasmania and Geoscience
-Australia, pointing at ICSM 2.0 and at the existing mirrors.
+**F. Ask upstream.** Ask Geoscience Australia to open the bucket
+policy of `tas-elvis` and `ga-elvis` to any principal (they are already
+requester-pays, so readers pay), and raise COPC with Land Tasmania,
+pointing at ICSM 2.0 and at the existing mirrors.
 
 | Option | We get | It costs | If we did not |
 |---|---|---|---|
@@ -292,10 +319,6 @@ Decided (2026-12-08):
 
 Open:
 
-- Where Elvis keeps the Tasmanian source files (`file_url` in the web
-  app's catalogue response), and whether that store is anonymous,
-  requester-pays or closed. This decides whether the index of section 6 B
-  points at bytes in place or only at an order form.
 - Licence of each 2022-24 project, and whether they will reach Elvis.
 - Whether the Sustainable Timber Tasmania projects carry any condition
   beyond attribution.
