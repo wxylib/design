@@ -165,10 +165,24 @@ recent projects are about ten times denser than section 3's estimate
 assumed (the whole Hobart City project is near 16 GB), and COPC costs a
 little space rather than saving it.
 
-The order zip does not name the source objects it was assembled from.
-The web app's catalogue response does (`file_url` per tile), so the
-source location can be read from a browser session once, and then
-checked for anonymous or requester-pays access.
+**The source stores.** The web app's catalogue response names each
+tile's source object. Tasmanian holdings are in `s3://tas-elvis`
+(`elevation/lidar/z55/<survey>/<survey>-C1-AHD_<tile>_GDA2020_55.laz`,
+`elevation/1m-dem/z55/<survey>/...tif`, and the statewide 2 m DEM under
+`elevation/2m-dem/z55/mosaics/`); Geoscience Australia's are in
+`s3://ga-elvis` (`elevation/lidar/ausgeoid/z55/...zip`, 1 m DEMs, the
+SRTM 1 second COGs, aerial photography); NSW's are in `s3://nsw-elvis`.
+All are in ap-southeast-2 and all are requester-pays: S3 answers
+anonymous requests with "Anonymous users cannot invoke requests against
+Requester Pays buckets". With any AWS credentials and the requester-pays
+flag (`--request-payer requester`; GDAL `AWS_REQUEST_PAYER=requester`)
+the buckets can be listed and every tile range-read in place; Tasmanian
+point clouds are plain LAZ objects, GA's are zips. The catalogue entries
+carry name, size, last-modified date and a WGS84 bbox per tile, and the
+LAS header adds counts, bounds and CRS. So the index of section 6 B can
+point at bytes in place: listing and header reads cost cents, and a
+reader pays its own request and egress charges (in-region reads carry no
+egress).
 
 ## 5. Re-hosting rights
 
@@ -292,10 +306,6 @@ Decided (2026-12-08):
 
 Open:
 
-- Where Elvis keeps the Tasmanian source files (`file_url` in the web
-  app's catalogue response), and whether that store is anonymous,
-  requester-pays or closed. This decides whether the index of section 6 B
-  points at bytes in place or only at an order form.
 - Licence of each 2022-24 project, and whether they will reach Elvis.
 - Whether the Sustainable Timber Tasmania projects carry any condition
   beyond attribution.
