@@ -137,6 +137,39 @@ User-Agent. Elvis is therefore order-only for scripts, and the tile
 catalogue (option B) is built from one Elvis order's file list per
 project rather than from the catalogue endpoint.
 
+**Elvis orders, measured (2026-12-08).** An order is delivered as a
+public object `https://elvis-downloads.s3.amazonaws.com/DATA_<n>.zip`,
+anonymous and range-readable, so its member list and headers can be read
+in place before anything is downloaded. Two orders over Hobart:
+
+- The Geoscience Australia group (DATA_101768, 2.25 GB): 212 tiles of
+  MountWellingtonRiverDerwent2010 and 23 of GreaterHobartLiDAR2013,
+  under `Geoscience Australia/Point Clouds/Orthometric/`. Each tile is an
+  inner zip, deflated around one `.laz` (deflate makes it slightly
+  larger), so those LAZ bytes are not addressable in place.
+- The Tasmanian group (DATA_101853): `TAS Government/Point
+  Clouds/AHD/HobartCity2024-C1-AHD_5265248_GDA2020_55.laz` stored
+  uncompressed in the outer zip, plus the project report under
+  `metadata/`. Hobart City 2023/24 is therefore on Elvis, although the
+  LIST index lists no download for it; GDAL reads the LAZ header through
+  `/vsizip//vsicurl/`.
+
+One Hobart City tile, 1 km square: 85,072,265 points in 811 MB (9.5
+bytes per point), LAS 1.4 PDRF 7 (RGB), scale 1 mm, GDA2020 MGA55 with
+AHD from AUSGeoid2020. 63 % of the points (53,989,263) are class 12,
+overlap; ground (class 2) is 8.4 M, high vegetation (5) 16.4 M,
+buildings (6) 1.5 M. Nominal density is 10 pulses/m2, stored density
+85 points/m2. PDAL `writers.copc` made a 869 MB COPC (+7 %) in 4 min 44 s
+with the same count and bounds; the root hierarchy page is 114 KB. So
+recent projects are about ten times denser than section 3's estimate
+assumed (the whole Hobart City project is near 16 GB), and COPC costs a
+little space rather than saving it.
+
+The order zip does not name the source objects it was assembled from.
+The web app's catalogue response does (`file_url` per tile), so the
+source location can be read from a browser session once, and then
+checked for anonymous or requester-pays access.
+
 ## 5. Re-hosting rights
 
 The LIST data is CC BY 3.0 AU, and Land Tasmania asks for
@@ -159,7 +192,7 @@ publishing COPC itself, which ICSM 2.0 now names.
 **A. Read in place.** Not possible for point clouds today; possible for
 the DEMs. Costs nothing, gives nothing for points.
 
-**B. Tile catalogue only.** One GeoParquet of every Tasmanian point tile:
+**B. Tile catalogue only (preferred).** One GeoParquet of every Tasmanian point tile:
 project, year, tile id, footprint, size, source URL, horizontal CRS,
 vertical datum, density, licence, plus the project report link. Built
 from the Elvis catalogue (polygon queries over the index footprints) and
@@ -259,7 +292,10 @@ Decided (2026-12-08):
 
 Open:
 
-- Where Elvis keeps the Tasmanian files (an order's links will show).
+- Where Elvis keeps the Tasmanian source files (`file_url` in the web
+  app's catalogue response), and whether that store is anonymous,
+  requester-pays or closed. This decides whether the index of section 6 B
+  points at bytes in place or only at an order form.
 - Licence of each 2022-24 project, and whether they will reach Elvis.
 - Whether the Sustainable Timber Tasmania projects carry any condition
   beyond attribution.
