@@ -49,8 +49,11 @@ HOBART = "POLYGON((147.30 -42.90,147.34 -42.90,147.34 -42.87,147.30 -42.87,147.3
 WARRA = "https://data.tern.org.au/EcosystemProcesses/supersites/Terrestrial_LiDAR/Warra/20230512/"
 
 
+UA = {"User-Agent": "m38-probe/0.2 (lidar access survey)"}
+
+
 def get(url, method="GET", headers=None):
-    req = urllib.request.Request(url, method=method, headers=headers or {})
+    req = urllib.request.Request(url, method=method, headers={**UA, **(headers or {})})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return r.status, dict(r.headers), r.read() if method == "GET" else b""
@@ -161,18 +164,39 @@ def main():
                 print("  LAZ", os.path.getsize(laz), "bytes; COPC", os.path.getsize(copc), "bytes")
 
     print("4. TERN Warra 2023 terrestrial COPC")
-    code, _, body = get(WARRA)
-    print("  status", code)
-    if code == 200:
-        html = body.decode("utf-8", "replace")
-        sub = links(html, "/")
-        copcs = links(html, ".copc.laz")
-        print("  subfolders", sub[:10], "copc here", len(copcs))
-        if copcs:
-            u = urllib.parse.urljoin(WARRA, copcs[0])
-            print("  range read:", ranged(u))
-            print("  ", pdal_info(u, "copc"))
+    copcs = find(WARRA, ".copc.laz", depth=4)
+    print("  copc files", len(copcs))
+    for u in copcs[:5]:
+        print("  ", u)
+    if copcs:
+        print("  range read:", ranged(copcs[0]))
+        print("  ", pdal_info(copcs[0], "copc"))
 
+
+def find(root, suffix, depth):
+    """Walk an HTTP directory listing below root, staying under root."""
+    out, todo, seen = [], [(root, 0)], set()
+    while todo:
+        url, d = todo.pop(0)
+        if url in seen:
+            continue
+        seen.add(url)
+        code, _, body = get(url)
+        if code != 200:
+            print("  ", code, url)
+            continue
+        html = body.decode("utf-8", "replace")
+        for href in re.findall(r'href="([^"?#]+)"', html):
+            full = urllib.parse.urljoin(url, href)
+            if not full.startswith(root) or full == url:
+                continue
+            if full.lower().endswith(suffix):
+                out.append(full)
+            elif full.endswith("/") and d < depth:
+                todo.append((full, d + 1))
+        if len(out) >= 20:
+            break
+    return sorted(set(out))
 
 if __name__ == "__main__":
     main()
