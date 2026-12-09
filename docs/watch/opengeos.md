@@ -59,6 +59,31 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-09 (terrio 0.13.0; terrio-crs on npm as a standalone wasm module)
+
+terrio 0.13.0 is on crates.io (2026-12-09; terrio-crs stays 0.3.2); 29
+commits since the 2026-12-06 entry, from Qiusheng Wu (15), Nicolas
+Karasiak (7) and others; none from Michael.
+- **terrio-crs on npm (#1574):** `terrio-crs` 0.3.2 is now published to
+  npm (2026-12-09) as the CRS engine alone compiled to WebAssembly, with
+  the fallback projection engine, EPSG/ESRI/IAU tables, datum grids that
+  can be registered, and the catalog as plain JSON (about 9.6 MB
+  unpacked). It shares its bindings with terrio-js (#1583). This bears on
+  gate 4 decision 3 (browser CRS: proj-wasm behind rwarp-wasm's JS
+  callbacks): the same callbacks could take terrio-crs's wasm instead,
+  giving the browser the engine that scores 34 of 35 on wxylib's cases in
+  Rust. Worth a measured comparison with proj-wasm (size, start time,
+  cases) before the web pages pick one; no decision taken here.
+- **terrio-crs cases:** rerun on main, with and without the fallback:
+  same verdicts, still 34 of 35.
+- **Meets wxylib:** terrio-js reads Zarr shards in the native reader's
+  requests (#1595); Zarr writes take the ZLIB, GZIP and ZSTD level
+  options (#1578); `terrio.convert` streams a raster to a GeoTIFF or COG
+  (#1565); faster multi-band warp kernels (#1602); the wbraster
+  dependency removed (#1567). `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** no release after v0.10.0; 125 commits.
+
 ### 2026-12-06 (terrio 0.12.0, terrio-crs 0.3.2, RustGIS v0.10.0)
 
 terrio 0.12.0 and terrio-crs 0.3.2 are on crates.io (2026-12-06); 41
