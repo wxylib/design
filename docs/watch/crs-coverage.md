@@ -1,6 +1,7 @@
 # CRS coverage: terrio-crs against proj4rs for wxylib's cases
 
-Status: measured 2026-10-28; core trial added 2026-11-05 (section 7).
+Status: measured 2026-10-28; core trial added 2026-11-05 (section 7);
+projicio column added 2026-12-09 (section 8).
 A watch note, not a decision. Changing the
 CRS backend in core belongs to the planning track.
 
@@ -189,3 +190,28 @@ Open from the trial:
 - Decide whether terrio-crs becomes the native default, with proj4rs kept
   for wasm. That waits on the pole fix and a timing with datum steps.
 
+
+## 8. projicio (2026-12-09)
+
+[projicio](https://github.com/GeoLang/projicio) is a pure-Rust port of
+PROJ 9.9.0 (MPL-2.0, crates.io `projicio-core` 0.2.1, 2026-12-08); see
+[geolang.md](geolang.md). The harness has a `pj` feature for it, and its
+results are in `r-pj.jsonl`, so `judge.py` now prints a sixth column.
+
+| engine | exact | close | off | refused |
+|---|---:|---:|---:|---:|
+| projicio 0.2.1 | 34 | 0 | 1 | 0 |
+
+- **3031-projjson: exact.** The first engine in this table to read
+  PROJ's PROJJSON for a polar CRS, axis `meridian` included.
+- **geos-himawari: off 3.19 km** (inverse 3.36 km). A `geos` PROJ string
+  without `+sweep=x` runs as Sweep X; geos-goes, which has `+sweep=x`, is
+  exact. Cause and report draft in geolang.md section 3.4.
+- Every other case is exact, including the datum steps, `ob_tran`, igh,
+  tpers, nsper, ESRI:102020 and the WKT forms.
+
+Checked outside the table: EPSG:4326 `(lon, -90)` to EPSG:3031 gives
+exactly `(0, 0)` (the terrio-crs pole workaround in section 7 would not be
+needed), and `to_projjson()` writes the area of use as `bbox` (the third
+terrio-crs ask in section 7). Trying projicio as a third `CrsBackend` in
+wxy-warp is geolang.md section 5 item 3.

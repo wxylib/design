@@ -229,6 +229,17 @@ includes the `towgs84` fixtures, so its own datum code avoids wbprojection's
 Helmert sign error. **Verdict: candidate backend**, alongside proj4rs.
 Details and the remaining gaps are in [watch/opengeos.md](watch/opengeos.md).
 
+**projicio (added 2026-12-09).** [projicio](https://github.com/GeoLang/projicio)
+(`projicio-core` 0.2.1, 2026-12-08, MPL-2.0, GeoLang) is a file-by-file Rust
+port of PROJ 9.9.0 with the EPSG, ESRI, IGNF and IAU registries built in and
+a wasm32 build. Run through rust-proj-capability here: 86 of 93 exact in the
+CRS study (the `proj` bindings also get 86, terrio-crs 82 or 85), 51 of 54
+projection setups, and 34 of wxylib's 35 cases, PROJJSON included. Its one
+bug on our cases: `+proj=geos` without `+sweep=x` runs as Sweep X
+(Himawari 3.2 km off). 30 crates, 8.6 MB as a minimal wasm module.
+**Verdict: candidate backend**, a third beside proj4rs and terrio-crs, for
+native builds. Details in [watch/geolang.md](watch/geolang.md).
+
 Two further groups matter as much as the scores:
 
 - **Rust Geodesy** ([busstoptaktik/geodesy](https://github.com/busstoptaktik/geodesy),
@@ -516,6 +527,7 @@ Rewrites of the warper's parts, by part (transformers, approximate transformer, 
 | [OxiGDAL, renamed OxiGeo](https://github.com/cool-japan/oxigdal) (COOLJAPAN) | 78 crates, then 75. About 1.1M lines of Rust in 13 commits, one per release (the first adds 794k lines). v0.2.4, 2026-08-18. About 1k downloads of the top crate | none of zarrs, object_store, async-tiff, tiff, geoarrow, proj-core. It has its own Zarr, S3, codecs and `oxiproj` | test workflows disabled. Fixes driven by issues: Zarr codec dispatch stub, COG mask IFDs counted as overviews, VRT parsing, GPKG overflow pages | **avoid**. Mine its issues for test cases |
 | [terrio](https://github.com/opengeos/terrio) (Qiusheng Wu, opengeos) | 2 crates. About 103k lines in its first 3 days, through reviewed PRs. 0.3.2 and 121 commits by 2026-10-21; Python, JS/wasm and an MCP server | builds on Whitebox crates. Its own Zarr (with GeoZarr `spatial:`/`proj:`/`multiscales`), S3 SigV4, HTTP and a pure-Rust CRS engine with no PROJ (section 5.2). GDAL is optional | **a generated conformance table** against GDAL and PROJ (40,054 cases at 0.2.0: 39,816 identical, 206 within tolerance, 32 different, all CRS or datum grid) | **watch closely**. **Copy the conformance harness idea**; its CRS engine is a backend candidate if published on its own. Tracked weekly, with RustGIS, in [watch/opengeos.md](watch/opengeos.md) |
 | [Whitebox Next Gen](https://github.com/jblindsay/whitebox_next_gen) `wbraster`, `wbprojection` (John Lindsay) | a port of a mature codebase, 854 commits | its own GeoTIFF, projection and local Zarr | 471 tests. Recent polar stereographic accuracy fixes | **watch**. Its domain is credible, but remote access is weak |
+| [GeoLang](https://github.com/GeoLang) (Grok Image Compression Inc.) | 31 repositories, about 560k lines of Rust, all pushed 2026-11-30 to 2026-12-09; a self-hosted GIS platform (3D Tiles server, viewer with agent, geodatabase, ETL, pull-based compute, terrain, routing) | zarrs and copc in geoplumb; its own TIFF reader and PROJ port | projicio: 18 proofs against projinfo, cs2cs, cct and GDAL over the whole registry; geoplumb: a per-operator GDAL parity table | **watch**; AGPL apart from projicio and geotiff-reader (MPL-2.0). projicio is a CRS backend candidate (section 5.2, [watch/geolang.md](watch/geolang.md)) |
 | surtgis, eorst, cogrs | small | partial | | **watch** |
 
 The lesson for wxylib (it extends doc 01 D4 and doc 03 A5):
@@ -656,7 +668,7 @@ Ranked by how directly each item can change a wxylib decision.
 | 3 | Icechunk | releases and spec page | the virtual store (LS3) |
 | 4 | VirtualiZarr and the virtual-zarr org | releases; virtual-tiff | the parser contract our scanners match |
 | 5 | zarr-conventions and the GeoZarr SWG | github.com/zarr-conventions; monthly SWG notes | the metadata we emit (LS2, G4) |
-| 6 | rust-proj-capability, proj-core, proj4rs, Rust Geodesy, proj-wasm | releases; the PROJ mailing list | the CRS backend decision |
+| 6 | rust-proj-capability, proj-core, proj4rs, projicio, Rust Geodesy, proj-wasm | releases; the PROJ mailing list; projicio's geos sweep fix ([watch/geolang.md](watch/geolang.md)) | the CRS backend decision |
 | 7 | GDAL NEWS and gdal-dev | 3.14 Zarr, GeoZarr and CLI changes | the oracle; the warning about unsponsored cloud protocols |
 | 8 | deck.gl-raster and zarr-layer | releases; FOSS4G talks | mesh contract (G5); web app overlap |
 | 9 | roteiro-gis crates (geotiff, proj, netcdf, grib, lerc, copc) | crates.io versions; [watch/roteiro.md](watch/roteiro.md) | candidate dependencies for G1 and G2, the LERC codec, harvest oracles |
