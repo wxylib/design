@@ -109,7 +109,7 @@ note point to it instead of repeating it.
 | Area | Parts (first cut) | Existing coverage |
 |---|---|---|
 | A. Warper | W1-W10 | this note |
-| B. CRS and transforms | definitions, operation selection, datum grids, WKT/PROJJSON | [crs-coverage.md](crs-coverage.md) |
+| B. CRS and transforms | definitions, operation selection, datum grids, WKT/PROJJSON | [crs-coverage.md](crs-coverage.md); projicio, a full PROJ 9.9.0 port, in [geolang.md](geolang.md) |
 | C. Formats and drivers | TIFF/COG, HDF5/netCDF, GRIB, Zarr, LERC, COPC; C dependencies (libtiff, libgeotiff, libaec, GEOS) | [roteiro.md](roteiro.md), doc 04 section 6; drop-in ports in section 5.1 |
 | D. Rasterize and zonal | burn rules, all-touched, coverage weights, zonal statistics | doc 04 section 9 row controlledburn; to add |
 | E. Composition | VRT, mosaic, multidimensional VRT, vector VRT, `vrt://`, pipelines | doc 04 section 10.1; [m25](../m25-vrt-engine.md) section 2 (inventory, 2026-11-05) |
@@ -210,6 +210,12 @@ is split out on its own.
 
 ## 7. Log
 
+- **2026-12-09 (GeoLang).** Area B gains its first full rewrite:
+  projicio 0.2.1, a file-by-file Rust port of PROJ 9.9.0 validated by 18
+  proofs over the whole registry. Measured against rust-proj-capability
+  and crs-coverage.md in [geolang.md](geolang.md). geoplumb (AGPL)
+  rewrites W3 (source window as `ComputeSourceWindow`) and checks
+  reprojection against gdalwarp 3.13.3 to 0.67 mm.
 - **2026-12-03 (C dependencies).** Section 5.1: first pass of area C
   for drop-in Rust ports of libtiff, libgeotiff with codecs and a PROJ
   subset, and libaec (all experimental, agent-built, announced

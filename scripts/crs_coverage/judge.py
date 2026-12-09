@@ -6,7 +6,8 @@ no: refused or failed. Run: python3 judge.py
 import json, math, sys
 S=sys.argv[1] if len(sys.argv) > 1 else "."
 cases={c['id']:c for c in json.load(open(f'{S}/cases.json'))['cases']}
-rows=[json.loads(l) for f in ('r-a','r-m','r-mf') for l in open(f'{S}/{f}.jsonl')]
+import os
+rows=[json.loads(l) for f in ('r-a','r-m','r-mf','r-pj') if os.path.exists(f'{S}/{f}.jsonl') for l in open(f'{S}/{f}.jsonl')]
 engines=[]
 for r in rows:
     if r['engine'] not in engines: engines.append(r['engine'])

@@ -58,6 +58,22 @@ mod etc {
     }
 }
 
+// projicio: Transform::new is proj_create_crs_to_crs plus
+// normalize_for_visualization, so geographic CRSs take lon, lat as here.
+#[cfg(feature = "pj")]
+mod epj {
+    use super::R;
+    use projicio_core::{Coord3d, Transform};
+    fn go(a: &str, b: &str, x: f64, y: f64) -> R {
+        let t = Transform::new(a, b).map_err(|e| e.to_string())?;
+        let p = t.convert(Coord3d::new(x, y, 0.0)).map_err(|e| e.to_string())?;
+        if p.x.is_finite() && p.y.is_finite() { Ok([p.x, p.y]) } else { Err("non-finite".into()) }
+    }
+    pub fn run(src: &str, dst: &str, lon: f64, lat: f64, o: [f64; 2]) -> (R, R) {
+        (go(src, dst, lon, lat), go(dst, src, o[0], o[1]))
+    }
+}
+
 fn main() {
     let path = std::env::args().nth(1).expect("cases.json");
     let label = std::env::args().nth(2).unwrap_or_default();
@@ -69,6 +85,8 @@ fn main() {
     engines.push(("proj4rs 0.3.0".into(), e03::run));
     #[cfg(feature = "tc")]
     engines.push((label.clone(), etc::run));
+    #[cfg(feature = "pj")]
+    engines.push(("projicio 0.2.1".into(), epj::run));
     for c in &cs.cases {
         for (name, f) in &engines {
             let r = std::panic::catch_unwind(|| f(&c.src, &c.dst, c.lon, c.lat, c.oracle));
