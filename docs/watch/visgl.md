@@ -209,6 +209,16 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-13.** deck.gl 10.0.0-alpha.4 (2026-12-11); on master,
+  TileLayer selects Web Mercator tiles in a `CustomProjectionView`
+  (#11380): one tile level from the ground resolution at the view centre,
+  tiles kept within the WGS84 bounds of the visible ground and the CRS's
+  area of use, each tile projected for the frustum test. That is the
+  single-scale choice m31 measured as costing 5.6 times the bytes in a
+  polar view, against per-tile levels, so the m31 planner keeps its
+  case. Its CRS path still uses the default `projectionEngine`. No
+  math.gl release after 5.0.6, no deck.gl-raster release after 0.10.0
+  and no commits. No trigger fired.
 - **2026-12-09.** No release of math.gl after 5.0.6, of deck.gl after
   10.0.0-alpha.3 or of deck.gl-raster after 0.10.0 (dependency bumps
   only); deck.gl's CRS path unchanged. No trigger fired. A possible
