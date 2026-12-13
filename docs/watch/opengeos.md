@@ -59,6 +59,32 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-13 (terrio 0.13.1; a ratcheted GDAL 3.13.3 conformance gate)
+
+terrio 0.13.1 and terrio-crs 0.3.3 are on crates.io (2026-12-10; npm
+terrio-crs 0.3.3 the same day); 148 commits since the 2026-12-09 entry,
+from Nicolas Karasiak (71), Qiusheng Wu (57) and others; none from
+Michael.
+- **GDAL as oracle, enforced:** CI now runs a ratcheted conformance gate
+  against GDAL 3.13.3 and PROJ 9.9.0, with path-scoped subsets on pull
+  requests (#1745), a shared GDAL/OGR full-property oracle (#1747) and
+  differential CRS, warp and vector fuzz suites (#1750). The same pattern
+  as wxylib's oracle harness (m27), with a ratchet wxylib does not have:
+  a result may improve but not regress. Worth borrowing for
+  `oracle-case`.
+- **terrio-crs:** 0.3.3 closes grid races and documents where it departs
+  from GDAL (#1752). wxylib's CRS cases rerun on main, with and without
+  the fallback: same verdicts, still 34 of 35.
+- **Meets wxylib:** a reusable nearest-neighbour warp plan (#1790);
+  remote Zarr readers of one chunk send one request (#1793), a small
+  shard is read in one round (#1787), coordinate arrays fetched together
+  and kept (#1786); Zarr writes Blosc and LZ4 as GDAL does (#1769); COG
+  translation under a 256 MiB memory limit (#1798, #1813).
+  `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** no release after v0.10.0; 248 commits; still on
+  terrio-crs 0.3.0.
+
 ### 2026-12-09 (terrio 0.13.0; terrio-crs on npm as a standalone wasm module)
 
 terrio 0.13.0 is on crates.io (2026-12-09; terrio-crs stays 0.3.2); 29
