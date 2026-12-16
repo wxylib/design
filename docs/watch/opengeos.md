@@ -59,6 +59,37 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-16 (terrio 0.14.2, terrio-crs 0.4.0; Icechunk read in place; R bindings)
+
+terrio 0.14.1 and 0.14.2 (2026-12-16) and terrio-crs 0.4.0 (2026-12-14)
+are on crates.io; 131 commits since the 2026-12-13 entry, from Nicolas
+Karasiak (87), Qiusheng Wu (24), Andrew Gene Brown (8) and others; none
+from Michael.
+- **Virtual-first meets terrio:** Icechunk repositories, local, on a
+  server or on an object store, are read in place at the last commit of
+  main (#1995). It is terrio's own reader, not the `icechunk` crate, so
+  the "move onto shared crates" signal has not fired, but wxylib's
+  GHRSST and BRAN Icechunk builds are now a cross-check target for it.
+- **GeoZarr writes:** every multiscales level can go in its own child
+  group (`MULTISCALES_LAYOUT=LEVEL_GROUPS`, #1934), the layout of the
+  multiscales convention and EOPF products, with pyramids written in
+  bounded memory (#1940), Zarr v3 shards (`SHARD_SIZE`, #1932) and
+  direct writes to S3 or Azure (#1982).
+- **R bindings:** initial R bindings for raster and vector I/O and core
+  operations (#1950, #1978), from Andrew Gene Brown. Relevant to m26's
+  gated R route: an R package on a Rust GIS stack now exists outside
+  wxylib.
+- **terrio-crs 0.4.0:** semantic CRS equality as GDAL's `OSRIsSameEx`,
+  WebAssembly reads of the EPSG table in 128 KiB chunks, geographic
+  `transform_bounds` across the antimeridian, `axis_info` (#1959).
+  wxylib's CRS cases rerun on main, with and without the fallback: same
+  verdicts, still 34 of 35. `docs/conformance.md` now separates current
+  checks from historical results (#1824); its CRS and grid rows are
+  unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** v0.11.0 (2026-12-13), now pinned to terrio-crs by git
+  revision again.
+
 ### 2026-12-13 (terrio 0.13.1; a ratcheted GDAL 3.13.3 conformance gate)
 
 terrio 0.13.1 and terrio-crs 0.3.3 are on crates.io (2026-12-10; npm

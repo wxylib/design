@@ -209,6 +209,10 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-16.** deck.gl 10.0.0-beta.1 (2026-12-14), its CRS path still
+  on the default `projectionEngine`; math.gl master skips collapsed
+  triangles at poles and tips (#813), no release after 5.0.6; no
+  deck.gl-raster release after 0.10.0 and no commits. No trigger fired.
 - **2026-12-13.** deck.gl 10.0.0-alpha.4 (2026-12-11); on master,
   TileLayer selects Web Mercator tiles in a `CustomProjectionView`
   (#11380): one tile level from the ground resolution at the view centre,
