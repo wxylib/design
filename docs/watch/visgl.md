@@ -209,6 +209,10 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-20.** deck.gl 10.0.0-rc.1 (2026-12-18), its CRS path still
+  on the default `projectionEngine`; math.gl 5.0.7 (2026-12-17, local
+  east/north matrix in projection analysis, #819); no deck.gl-raster
+  release after 0.10.0 and no commits. No trigger fired.
 - **2026-12-16.** deck.gl 10.0.0-beta.1 (2026-12-14), its CRS path still
   on the default `projectionEngine`; math.gl master skips collapsed
   triangles at poles and tips (#813), no release after 5.0.6; no

@@ -59,6 +59,27 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-20 (terrio 0.15.0, terrio-crs 0.5.0)
+
+terrio 0.15.0 and terrio-crs 0.5.0 are on crates.io (2026-12-19); 109
+commits since the 2026-12-16 entry, from Nicolas Karasiak (76), Qiusheng
+Wu (17) and others; none from Michael.
+- **Release:** in the Rust API, WebP, the wbprojection CRS fallback
+  (`crs-fallback`) and the planar vector operations (`geo`, `rstar`,
+  `spade`; `vector-ops`, #2062) are now opt-in cargo features, so a lean
+  terrio build no longer pulls them in. terrio-crs 0.5.0 adds
+  `SpatialRef::axes` and `vertical_axis` (#2084). wxylib's CRS cases rerun
+  on main, with and without the fallback: same verdicts, still 34 of 35.
+- **Meets wxylib:** remote writes of COGs, large GeoTIFFs and GeoParquet
+  straight to S3 and Azure, in parts (#2055, #2060, #2073); xarray
+  `to_raster` writes into chunks of an existing Zarr store (`region=`,
+  #2075), appends along a dimension (#2088) and keeps dimension names
+  (#2095); `open_rasterio` reads a WarpedVRT lazily (#2108). The R
+  bindings grew (wk-compatible vectors, `tr_validate_cog`, terrio
+  names; #2096, #2114, #2120). `docs/conformance.md` unchanged.
+- **Reuse:** still no zarrs, async-tiff, object_store or proj crate.
+- **RustGIS:** no release after v0.11.0; 268 commits.
+
 ### 2026-12-16 (terrio 0.14.2, terrio-crs 0.4.0; Icechunk read in place; R bindings)
 
 terrio 0.14.1 and 0.14.2 (2026-12-16) and terrio-crs 0.4.0 (2026-12-14)
