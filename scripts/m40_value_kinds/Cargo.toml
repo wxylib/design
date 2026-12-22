@@ -1,0 +1,8 @@
+[package]
+name = "m40-value-kinds"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rwarp = { git = "https://github.com/hypertidy/rwarp", rev = "62e11dd99cb23ca02a78e41ace58a5878a430c14", default-features = false, features = ["proj4rs"] }
