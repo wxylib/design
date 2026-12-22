@@ -1,0 +1,23 @@
+{
+ "southern_vs_reference": {
+  "cells": 1144437,
+  "max_vector_diff": 1.1920928955078125e-07,
+  "rms_vector_diff": 8.827867536265939e-10,
+  "max_angle_diff_deg": 4.302588536120311e-06,
+  "median_angle_diff_deg": 0.0
+ },
+ "arctic_vs_reference": {
+  "cells": 623211,
+  "max_vector_diff": 0.0007221309236882562,
+  "rms_vector_diff": 8.033070836627212e-05,
+  "max_angle_diff_deg": 0.07946568545148125,
+  "median_angle_diff_deg": 0.010381807390274389
+ },
+ "arctic_vs_copernicus_latlon": {
+  "cells": 619396,
+  "max_vector_diff": 0.15745765043844268,
+  "rms_vector_diff": 0.0028463223262911396,
+  "max_angle_diff_deg": 38.97485208901634,
+  "median_angle_diff_deg": 0.2267311079905454
+ }
+}

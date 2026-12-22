@@ -1,0 +1,30 @@
+{
+ "southern_rotation_only": {
+  "cells": 1148311,
+  "max_vector_diff": 1.1936621296207478e-07,
+  "rms_vector_diff": 6.717371708113225e-09,
+  "max_angle_diff_deg": 3.2107683409776655e-06,
+  "median_angle_diff_deg": 3.808843871411227e-07
+ },
+ "southern_vs_gdal_warp_plus_reference": {
+  "cells": 1144437,
+  "max_vector_diff": 0.373763693001184,
+  "rms_vector_diff": 0.0164980463553783,
+  "max_angle_diff_deg": 179.20813379510764,
+  "median_angle_diff_deg": 1.1350455699787574
+ },
+ "arctic_vs_copernicus_latlon": {
+  "cells": 619396,
+  "max_vector_diff": 0.013754292962938973,
+  "rms_vector_diff": 0.0007416863870869933,
+  "max_angle_diff_deg": 5.564096062151947,
+  "median_angle_diff_deg": 0.05487165810986028
+ },
+ "arctic_vs_gdal_warp_plus_reference": {
+  "cells": 623211,
+  "max_vector_diff": 0.15818582670989506,
+  "rms_vector_diff": 0.002879645650756277,
+  "max_angle_diff_deg": 29.076622916826608,
+  "median_angle_diff_deg": 0.2123565636466651
+ }
+}
