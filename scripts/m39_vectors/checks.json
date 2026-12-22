@@ -1,0 +1,34 @@
+{
+ "analytic": {
+  "cells": 38500,
+  "plain_max_angle_error_deg": 179.7120839334429,
+  "rotated_max_angle_error_deg": 5.647024181598681e-09,
+  "rotated_max_speed_change": 2.220446049250313e-16
+ },
+ "arctic_vs_copernicus_latlon": {
+  "plain": {
+   "rms_vector_diff_ms": 0.13518957164541295,
+   "median_angle_diff_deg": 56.55663589446331,
+   "p95_angle_diff_deg": 166.72945491511345,
+   "share_within_5deg": 0.02374248461404336
+  },
+  "rotated": {
+   "rms_vector_diff_ms": 0.00284444123363974,
+   "median_angle_diff_deg": 0.22591597707541666,
+   "p95_angle_diff_deg": 1.5870717944967865,
+   "share_within_5deg": 0.9970810273233924
+  },
+  "cells": 619396,
+  "speed_rms_ms": 0.15518128610580656
+ },
+ "roundtrip_glorys": {
+  "plain_both_ways_rms_ms": 0.03031270420104761,
+  "rotated_both_ways_rms_ms": 0.03031137432354739,
+  "cells": 1973045
+ },
+ "acc_east_share_3031": {
+  "plain": 0.07981864114670112,
+  "rotated": 0.4985213776683103,
+  "eastward_component_share": 0.4985213776686731
+ }
+}
