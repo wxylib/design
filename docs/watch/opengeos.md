@@ -59,6 +59,29 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-23 (no release; terrio-crs on EPSG v13.108)
+
+No terrio or terrio-crs release since 0.15.0 / 0.5.0; 148 commits since
+the 2026-12-20 entry, from Nicolas Karasiak (95), Angel Luis Robles
+Fernandez (20), Qiusheng Wu (11), Andrew Gene Brown (9) and others; none
+from Michael.
+- **CRS:** 44 more PROJ projections computed natively instead of through
+  the wbprojection fallback (#2219); EPSG v13.108 (PROJ 9.9.1) tables,
+  corpus and reference points (#2264, #2271); point height used in datum
+  shifts between compound CRSs (#2277). The wxylib cases are unchanged:
+  terrio-crs main 34/35 with or without the fallback, the miss still
+  3031-projjson ("unsupported member 'meridian'").
+- **Measurement:** daily exact tables of requests, bytes and round trips
+  for remote reads (#2217), peak memory (#2221, #2222) and threaded timings
+  against GDAL (#2220), with a dashboard and one issue per regression
+  (#2214, #2223). The remote-read table is the same kind of record wxylib
+  keeps for its planner; worth comparing case lists when one is written.
+- **xarray:** open_stac fetches chunks ahead in dask's read order (#2228,
+  #2240, #2242, #2246).
+- No change to docs/conformance.md and no move onto zarrs, async-tiff,
+  object_store or the proj crates. RustGIS: no release after v0.12.0.
+  No trigger fired.
+
 ### 2026-12-20 (terrio 0.15.0, terrio-crs 0.5.0)
 
 terrio 0.15.0 and terrio-crs 0.5.0 are on crates.io (2026-12-19); 109
