@@ -40,17 +40,26 @@ keeps all three apart.
 2. **Frame**: what the positions mean. A CRS, rotated longitude and latitude,
    scan angle, or no frame at all (index space only).
 3. **Storage**: what a producer wrote down. Six numbers, 1D vectors or 2D
-   arrays, in this frame or another one.
+   arrays, in this frame or another one. Storage also has forms that are
+   neither rungs nor formats: ragged rows with a row index (L3 bin
+   `BinIndex`, reduced Gaussian `pl`, CF ragged arrays), run-length rows
+   and CSR fibres (burn tables), sparse subsets of a scheme (an L3 file
+   holds only the bins that saw data), and chunk byte ranges. "Ragged",
+   "sparse" and "run-length" describe storage and can occur at any rung;
+   they do not name rungs (m41).
 
 A grid is "regular *in a frame*". So the core never stores a bare
 geotransform. It stores a mapping *and the frame that mapping is regular in*.
 
 There is a fourth thing the book names as separate from both questions:
 
-4. **Location on the cell**: centre or corner (PixelIsPoint and
-   PixelIsArea), and for staggered and mesh data, which element a value
-   lives on (node, edge, face, volume). This is a property of a variable, not
-   of the grid.
+4. **Location on the cell and value kind**: centre or corner
+   (PixelIsPoint and PixelIsArea), and for staggered and mesh data, which
+   element a value lives on (node, edge, face, volume). Beside it, the
+   value's kind (m40): scalar, vector, direction or total. A frame move
+   turns vectors and directions, and a change of cell area rescales
+   totals, whether the move is a warp or a view (L3 bin sums and weights
+   are totals). Both are properties of a variable, not of the grid.
 
 ## 3. The spectrum
 
@@ -65,7 +74,7 @@ is which position mapping a domain carries.
 | R2 rectilinear | outer product of 1D vectors | nx + ny | pressure levels, stretched grids, AVISO before normalising | mdim indexing variables |
 | R3 curvilinear | a position per cell, still (i, j) indexed | 2 nx ny | ROMS, NEMO ORCA, VIIRS swath | classic geolocation arrays; mdim 2D coordinates |
 | R3' fitted models | a fitted function of the index | a few dozen coefficients | GCP polynomials, RPC, TPS | classic GCP and RPC metadata |
-| R4 implicit mesh | arithmetic from a cell id, no (i, j) | 1 to a few numbers | DGGS (H3, S2, HEALPix, ISEA), L3 bins (`NUMROWS`) | none |
+| R4 implicit mesh | arithmetic from a cell id, no (i, j) | 1 to a few numbers | row schemes: L3 bins (`NUMROWS`), reduced Gaussian; DGGS: H3, S2, HEALPix, ISEA | none |
 | R5 explicit mesh | per element positions plus connectivity | vertices and topology | UGRID, MDAL meshes, TINs | MDAL (separate), not GDAL |
 | R6 features | a geometry per element, no shared topology | a geometry per row | points, lines, polygons | OGR |
 
@@ -83,6 +92,13 @@ Three observations make this one axis rather than four models:
   when materialised as rectangles. playproj's rasterize page is the same
   move in the other direction: an R6 polygon becomes an R1 field (centre-in)
   or an R1 coverage fraction (exact).
+- **R4 has two kinds** (m35). *Row schemes* (reduced Gaussian, L3 bins)
+  compute positions from a row table but have no hierarchy and no id
+  beyond the dataset's own row order. *DGGS* (HEALPix, H3, ISEA, S2) add
+  a hierarchy by arithmetic and ids that mean the same cell in any
+  dataset. "Unstructured" means "no (i, j) index" and covers R4 and R5;
+  say "explicit mesh" when R5 is meant. One `CellScheme` serves both
+  kinds; hierarchy is an optional second trait.
 - **Point clouds need no new rung** (m08). A LAS or LAZ file is R6 whose
   positions are scaled integers, so its points sit on an R1 lattice: a
   sparse R1 array. COPC and EPT add an octree whose nodes follow from
@@ -99,7 +115,7 @@ separates the rungs is what has to be stored and what can be computed:
 
 | | Positions computed | Positions stored |
 |---|---|---|
-| **Topology computed** | R1 regular grid; R4 DGGS and L3 bins | R2, R3 grids (topology from the index) |
+| **Topology computed** | R1 regular grid; R4 DGGS and row schemes | R2, R3 grids (topology from the index) |
 | **Topology stored** | (rare: a computed mesh with edits) | R5 UGRID, MDAL, TINs |
 
 So a DGGS is a mesh whose vertices, edges, neighbours and hierarchy are all
@@ -114,6 +130,13 @@ the `Scheme` variant).
 So the operations GDAL spreads across drivers and apps (normalise, warp,
 rasterize, polygonize, extract, mesh to grid) are all **moves along this
 axis, or between frames at the same rung**.
+
+A move can be kept. Many moves are a sparse matrix between a source
+domain and a target domain, `W[source element, target cell]`, written
+once and applied to many fields: a burn of features on a grid (R6 to
+R1), conservative regrid weights (R1 or R2 to R1), mesh-to-grid weights
+(R5 to R1), bin outlines burned onto a grid (R4 to R1 through R6).
+These are one object at different rungs (m21, m41).
 
 ## 4. Core types
 
@@ -239,6 +262,8 @@ warp can refuse to resample it as two scalars.
 | L3 bin file | Domain with a `bin` dim, Scheme mapping (`NUMROWS`), Implicit topology. Stored bins are a sparse subset, so the source carries the bin numbers present. |
 | H3, S2, HEALPix | as L3 bins, with a different scheme. |
 | Feature layer | Domain with a `feature` dim, Explicit mapping to geometries (GeoArrow), no topology; attribute columns are Fields on that dim. |
+| A burn, or regrid weights | two Domains (source elements, target cells) and one sparse weight Field on their product; zonal statistics are `(W v) / (W 1)`. |
+| A byte-reference table | a Domain on chunk index (the chunk grid's own mapping, see sec 5) with one row per chunk; path, offset and size are Fields on it. |
 
 One table, and none of the rows needs a mode flag.
 
@@ -271,6 +296,14 @@ Adapters: an async-tiff IFD and a zarrs array each implement `ChunkSource`
 directly. A mesh or feature source from a non-chunked format (2DM, a
 GeoParquet file) implements it with one chunk, or with row groups as chunks.
 The GDAL workaround (survey D7) implements it with GDAL blocks as chunks.
+
+**The ladder applies to chunks too.** A chunk grid places chunks in
+element index space the way a mapping places elements in a frame:
+regular Zarr or COG tiles are R1, Zarr's rectilinear chunk grids R2,
+COPC and EPT octree nodes an R4 scheme keyed by position (m08). A
+byte-reference table is then a feature table on the chunk domain, one
+row per chunk with its bytes as attributes, and on a mosaic its rows
+carry m29's placements (m41 sec 3.3).
 
 The block cache (survey M16) then belongs to the fetch step, keyed by chunk
 key, shared across fields and plans. It is not attached to a band.
