@@ -3,7 +3,8 @@
 Status: musing, 2026-12-26. Places the gdal-plugins family (gdal-burn,
 gdal-blockinfo, gdal-uvwarp, gdal-ragged) against doc 02. One check, in
 `scripts/m41_plugins/`, runs two of the plugins together. Nothing in
-wxylib changes; four wording changes to doc 02 are proposed (sec 4).
+wxylib changes. The five wording changes of sec 4 are applied to doc 02
+(provisional, pending review).
 
 ![The four plugins on the doc 02 separations](img/m41-plugins.svg)
 
@@ -245,7 +246,7 @@ whoever replies there, not a reply.
 
 ## 6. Open
 
-- Whether to apply G1 to G5 to doc 02 now, as one wording PR.
+- Whether the G1 to G5 wording, applied to doc 02 provisionally, stands.
 - Whether burn tables and conservative regrid weights should share one
   layout (the burn format is a draft before 1.0, and rwarp's weights
   have none yet).
