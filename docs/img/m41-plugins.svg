@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" fill="#fff"/>
+  <text x="20" y="30" font-size="18" font-weight="bold">Four GDAL plugins on the doc 02 separations</text>
+  <text x="20" y="52" fill="#555">The rung (how positions are found) is one of four separations; each plugin works mainly on a different one.</text>
+
+  <g transform="translate(70,0)">
+  <!-- rung column -->
+  <text x="40" y="92" font-weight="bold">1. Index mapping (the rung)</text>
+  <g fill="#f3f3f3" stroke="#999">
+    <rect x="40" y="105" width="250" height="40"/>
+    <rect x="40" y="150" width="250" height="40"/>
+    <rect x="40" y="195" width="250" height="40"/>
+    <rect x="40" y="240" width="250" height="40"/>
+    <rect x="40" y="285" width="250" height="40"/>
+    <rect x="40" y="330" width="250" height="40"/>
+    <rect x="40" y="375" width="250" height="40"/>
+  </g>
+  <g fill="#222">
+    <text x="52" y="130">R0 index only</text>
+    <text x="52" y="175">R1 regular (affine)</text>
+    <text x="52" y="220">R2 rectilinear</text>
+    <text x="52" y="265">R3 curvilinear, R3' fitted</text>
+    <text x="52" y="310">R4 implicit: row schemes | DGGS</text>
+    <text x="52" y="355">R5 explicit mesh</text>
+    <text x="52" y="400">R6 features</text>
+  </g>
+
+  <!-- gdal-ragged: R4 to R6 and R4 to R1 -->
+  <path d="M290,305 C340,305 340,395 292,395" fill="none" stroke="#1f6fb2" stroke-width="2.5" marker-end="url(#a)"/>
+  <path d="M290,300 C380,290 380,170 292,170" fill="none" stroke="#1f6fb2" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="345" y="235" fill="#1f6fb2" font-weight="bold">gdal-ragged</text>
+  <text x="345" y="252" fill="#1f6fb2">raster view:</text>
+  <text x="345" y="269" fill="#1f6fb2">lookup to R1</text>
+  <text x="340" y="372" fill="#1f6fb2">vector view: to R6</text>
+
+  </g>
+  <!-- gdal-burn: R6 to R1 -->
+  <path d="M110,395 C50,395 50,170 108,170" fill="none" stroke="#b2401f" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="20" y="450" fill="#b2401f" font-weight="bold">gdal-burn</text>
+  <text x="20" y="467" fill="#b2401f">R6 to R1, kept as a sparse</text>
+  <text x="20" y="484" fill="#b2401f">matrix W[feature, cell]</text>
+
+  <!-- other separations -->
+  <text x="560" y="92" font-weight="bold">2. Frame</text>
+  <rect x="560" y="105" width="370" height="95" fill="#f7f2fb" stroke="#999"/>
+  <text x="575" y="130">same rung, another CRS or axis frame</text>
+  <text x="575" y="160" fill="#6a2fa0" font-weight="bold">gdal-uvwarp</text>
+  <text x="575" y="180" fill="#6a2fa0">a frame move changes vector values too</text>
+
+  <text x="560" y="230" font-weight="bold">3. Storage</text>
+  <rect x="560" y="243" width="370" height="110" fill="#f2f8f2" stroke="#999"/>
+  <text x="575" y="268">what was written: chunks, offsets, rows, runs</text>
+  <text x="575" y="298" fill="#2a7a2a" font-weight="bold">gdal-blockinfo</text>
+  <text x="575" y="318" fill="#2a7a2a">the chunk grid is itself an R1 mapping;</text>
+  <text x="575" y="338" fill="#2a7a2a">blocks as a byte-reference table</text>
+
+  <text x="560" y="383" font-weight="bold">4. Location and value kind (per variable)</text>
+  <rect x="560" y="396" width="370" height="110" fill="#fbf6ee" stroke="#999"/>
+  <text x="575" y="421">node, face, centre; scalar, vector, direction, total</text>
+  <text x="575" y="451" fill="#6a2fa0">uvwarp: u, v are one vector</text>
+  <text x="575" y="471" fill="#1f6fb2">ragged: sums and weights are totals</text>
+  <text x="575" y="491" fill="#b2401f">burn: coverage weights keep totals</text>
+
+  <text x="20" y="540" fill="#555" font-size="12">Also on the storage axis: ragged row index (L3 BinIndex), burn runs and stretches. Plugins at 2026-12-26; see design m41.</text>
+</svg>
