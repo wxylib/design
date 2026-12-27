@@ -59,6 +59,31 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-27 (no release; terrio-js/zarr grows)
+
+No terrio or terrio-crs release since 0.15.0 / 0.5.0; 126 commits since
+the 2026-12-23 entry, from Nicolas Karasiak (66), Qiusheng Wu (20), Angel
+Luis Robles Fernandez (14), Andrew Gene Brown (13) and others; none from
+Michael.
+- **Browser Zarr:** terrio-js/zarr gains dimensions and coordinates
+  (#2390), overviews (#2391) and opening an Icechunk repository by its
+  link (#2392), and drops the CRS engine from that bundle again (0.8 MB
+  in place of 5.8 MB, #2393). This is the closest outside match yet to the
+  m31 planner's browser Zarr reads; it has no view-to-chunk planner.
+- **Warp:** a matrix compares every resampler with GDAL (#2397); band
+  scale/offset and metadata kept as GDAL does (#2300, #2400); area
+  resamplers fixed on rotated grids (#2406). translate accepts south-up,
+  mirrored and rotated rasters and VRTs of them (#2410).
+- **Zarr:** GDAL-style `ZARR:"store":/array:3:0` position selectors
+  (#2384); EOPF Sentinel-2 grids take their root group's CRS (#2383);
+  exact 64-bit integer nodata across GeoTIFF, netCDF and Zarr (#2423).
+- **CRS:** refactors only (#2311, #2319, #2323, #2326) and a Van der
+  Grinten precision fix (#2382). The wxylib cases are unchanged:
+  terrio-crs main 34/35 with or without the fallback.
+- No change to docs/conformance.md and no move onto zarrs, async-tiff,
+  object_store or the proj crates. RustGIS v0.13.0 (2026-12-27), a
+  version and roadmap release. No trigger fired.
+
 ### 2026-12-23 (no release; terrio-crs on EPSG v13.108)
 
 No terrio or terrio-crs release since 0.15.0 / 0.5.0; 148 commits since
