@@ -59,6 +59,37 @@ than the monthly landscape refresh does.
 
 ## 4. Log
 
+### 2026-12-30 (terrio 0.16.0 and 0.16.1, terrio-crs 0.6.0 and 0.6.1)
+
+terrio 0.16.0 (2026-12-28) and 0.16.1 (2026-12-29, a security fix for
+error messages that quote a hostile service's reply) are on crates.io,
+with terrio-crs 0.6.0 and 0.6.1; 52 commits since the 2026-12-27 entry,
+from Qiusheng Wu (21), Nicolas Karasiak (10), Mavrick Fitzgerald (5) and
+others; none from Michael. RustGIS v0.14.0.
+- **GDAL 3.13 by default:** where GDAL 3.12 and 3.13 differ, terrio now
+  follows 3.13 (bilinear and cubic downsampling warps give other values);
+  `--kernel-version 3.12` or `TERRIO_GDAL_COMPAT=3.12` restores the old
+  results. rwarp's oracles track GDAL 3.14dev, so a terrio-vs-rwarp
+  comparison should pin the kernel version on both sides.
+- **Mosaics:** warp and VRT read each mosaic source only where it lies
+  (#2493, #2494), the per-source window step m29's placements describe.
+- **Zarr:** `to_raster` keeps xarray-style dimension names (`DIMENSION_NAMES`
+  option); appends along a dimension as `to_zarr(append_dim=)` does;
+  `open_rasterio` takes a WarpedVRT and warps chunks lazily.
+- **CLI-reflects-API:** `--json-usage` says whether each command writes an
+  output.
+- **CRS:** terrio-crs 0.6.1 adds `Transformer::best_operation_grids_3d_at`
+  (grids a height conversion needs at a point) and picks the geoid model as
+  PROJ does (#2451); PROJ operations given as a CRS are refused (#2483).
+  The wxylib cases are unchanged: terrio-crs main 34/35 with or without
+  the fallback.
+- **docs/conformance.md** was refreshed (#2497): warp and resampled-read
+  matrix 4,814 exact of 5,650 (836 close), VRT interoperability 469 of
+  512, PROJJSON CRS definitions 16 of 28 exact (12 close), datum shift
+  grids and geoids 23,962 of 23,975.
+- No move onto zarrs, async-tiff, object_store or the proj crates. No
+  trigger fired.
+
 ### 2026-12-27 (no release; terrio-js/zarr grows)
 
 No terrio or terrio-crs release since 0.15.0 / 0.5.0; 126 commits since
