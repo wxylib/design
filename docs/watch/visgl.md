@@ -209,6 +209,10 @@ Decision triggers:
 
 ## 4. Log
 
+- **2026-12-30.** No deck.gl release after 10.0.0 (CRS path still the
+  default `projectionEngine`); math.gl examples moved to deck.gl 10.0.0
+  but no release after 5.0.7; no deck.gl-raster release after 0.10.0 and
+  no commits. No trigger fired.
 - **2026-12-27.** deck.gl 10.0.0 is out as npm `latest` (2026-12-25,
   after rc.3), with a CustomProjectionView example (#11876); its CRS path
   is still the default `projectionEngine`, so proj-wasm is still not
