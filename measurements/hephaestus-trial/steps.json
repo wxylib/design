@@ -1,0 +1,302 @@
+[
+  {
+    "days": [
+      "2024-01-01",
+      "2024-04-30"
+    ],
+    "hov": {
+      "bytes": 67511943,
+      "fetched": 363,
+      "held": 0,
+      "plan": {
+        "days": 121,
+        "level": 5,
+        "lon_tiles": 3,
+        "stride_days": 1
+      },
+      "planned": 363,
+      "px": [
+        1030,
+        434
+      ]
+    },
+    "lat": [
+      -90.0,
+      58.54368932038835
+    ],
+    "lon": [
+      -180.0,
+      180.0
+    ],
+    "map": {
+      "bytes": 569655,
+      "day": "2024-03-01",
+      "fetched": 6,
+      "held": 0,
+      "plan": {
+        "levels": {
+          "5": 6
+        }
+      },
+      "planned": 6,
+      "px": [
+        1030,
+        425
+      ]
+    },
+    "name": "world",
+    "on": "start",
+    "seconds": 22.9,
+    "step": 0
+  },
+  {
+    "days": [
+      "2024-01-01",
+      "2024-04-30"
+    ],
+    "hov": {
+      "bytes": 155893020,
+      "fetched": 605,
+      "held": 0,
+      "plan": {
+        "days": 121,
+        "level": 2,
+        "lon_tiles": 5,
+        "stride_days": 1
+      },
+      "planned": 605,
+      "px": [
+        1030,
+        420
+      ]
+    },
+    "lat": [
+      -59.0873786407767,
+      -24.9126213592233
+    ],
+    "lon": [
+      100.0,
+      180.0
+    ],
+    "map": {
+      "bytes": 3117306,
+      "day": "2024-03-01",
+      "fetched": 15,
+      "held": 0,
+      "plan": {
+        "levels": {
+          "2": 15
+        }
+      },
+      "planned": 15,
+      "px": [
+        1030,
+        440
+      ]
+    },
+    "name": "zoom-map-to-southern-ocean",
+    "on": "map",
+    "seconds": 25.9,
+    "step": 1
+  },
+  {
+    "days": [
+      "2024-01-01",
+      "2024-04-30"
+    ],
+    "hov": {
+      "bytes": 76980267,
+      "fetched": 363,
+      "held": 0,
+      "plan": {
+        "days": 121,
+        "level": 1,
+        "lon_tiles": 3,
+        "stride_days": 1
+      },
+      "planned": 363,
+      "px": [
+        1030,
+        420
+      ]
+    },
+    "lat": [
+      -47.33980582524272,
+      -36.66019417475728
+    ],
+    "lon": [
+      140.0,
+      165.0
+    ],
+    "map": {
+      "bytes": 1475908,
+      "day": "2024-03-01",
+      "fetched": 6,
+      "held": 0,
+      "plan": {
+        "levels": {
+          "1": 6
+        }
+      },
+      "planned": 6,
+      "px": [
+        1030,
+        440
+      ]
+    },
+    "name": "zoom-map-to-tasman",
+    "on": "map",
+    "seconds": 16.1,
+    "step": 2
+  },
+  {
+    "days": [
+      "2024-01-01",
+      "2024-04-30"
+    ],
+    "hov": {
+      "bytes": 28994455,
+      "fetched": 121,
+      "held": 242,
+      "plan": {
+        "days": 121,
+        "level": 1,
+        "lon_tiles": 3,
+        "stride_days": 1
+      },
+      "planned": 363,
+      "px": [
+        1030,
+        420
+      ]
+    },
+    "lat": [
+      -47.33980582524272,
+      -36.66019417475728
+    ],
+    "lon": [
+      150.0,
+      175.0
+    ],
+    "map": {
+      "bytes": 475380,
+      "day": "2024-03-01",
+      "fetched": 2,
+      "held": 4,
+      "plan": {
+        "levels": {
+          "1": 6
+        }
+      },
+      "planned": 6,
+      "px": [
+        1030,
+        440
+      ]
+    },
+    "name": "pan-hovmoller-east",
+    "on": "hov",
+    "seconds": 6.4,
+    "step": 3
+  },
+  {
+    "days": [
+      "2024-02-01",
+      "2024-02-29"
+    ],
+    "hov": {
+      "bytes": 0,
+      "fetched": 0,
+      "held": 87,
+      "plan": {
+        "days": 29,
+        "level": 1,
+        "lon_tiles": 3,
+        "stride_days": 1
+      },
+      "planned": 87,
+      "px": [
+        1030,
+        420
+      ]
+    },
+    "lat": [
+      -47.33980582524272,
+      -36.66019417475728
+    ],
+    "lon": [
+      150.0,
+      175.0
+    ],
+    "map": {
+      "bytes": 740111,
+      "day": "2024-02-15",
+      "fetched": 6,
+      "held": 0,
+      "plan": {
+        "levels": {
+          "1": 6
+        }
+      },
+      "planned": 6,
+      "px": [
+        1030,
+        440
+      ]
+    },
+    "name": "zoom-hovmoller-to-february",
+    "on": "hov",
+    "seconds": 0.7,
+    "step": 4
+  },
+  {
+    "days": [
+      "2024-03-01",
+      "2024-03-29"
+    ],
+    "hov": {
+      "bytes": 0,
+      "fetched": 0,
+      "held": 87,
+      "plan": {
+        "days": 29,
+        "level": 1,
+        "lon_tiles": 3,
+        "stride_days": 1
+      },
+      "planned": 87,
+      "px": [
+        1030,
+        420
+      ]
+    },
+    "lat": [
+      -47.33980582524272,
+      -36.66019417475728
+    ],
+    "lon": [
+      150.0,
+      175.0
+    ],
+    "map": {
+      "bytes": 655888,
+      "day": "2024-03-15",
+      "fetched": 6,
+      "held": 0,
+      "plan": {
+        "levels": {
+          "1": 6
+        }
+      },
+      "planned": 6,
+      "px": [
+        1030,
+        440
+      ]
+    },
+    "name": "pan-hovmoller-to-march",
+    "on": "hov",
+    "seconds": 0.6,
+    "step": 5
+  }
+]
