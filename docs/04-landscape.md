@@ -744,6 +744,35 @@ Arraylake Zarr-to-Icechunk converter. No new outside work on the flat
 tabular reference store was found. ESA EOPF and DestinE samples were not
 rechecked.
 
+### Delta 2027-01 (checked 2027-01-01)
+
+Only changes that touch a wxylib decision. terrio, RustGIS, math.gl,
+deck.gl and deck.gl-raster are logged twice weekly in
+[watch/opengeos.md](watch/opengeos.md) and [watch/visgl.md](watch/visgl.md).
+
+| # | Item | Change | What it touches |
+|---|------|--------|-----------------|
+| 1 | async-tiff, async-geotiff | No Rust release (0.4.0); main has only a dependency bump. async-geotiff (PyPI) 0.6.0 (2026-12-18): NIR and YCbCr colour interpretation names, affine v3 | None |
+| 2 | zarrs | 0.23.15 (2026-12-17), a patch on the 0.23 line; 0.24 still unreleased | The 0.24 bump budget from Delta 2026-12 stands |
+| 3 | Icechunk | 2.4.2, 2.5.0, 2.6.0, 2.6.1 (2026-12-30). `array_chunk_iterator(include_checksums=True)` adds the ETag and last-modified time of each virtual reference (#2697); `Session.get_chunk_payload` returns a chunk's stored form: inline bytes, a `ChunkRef` or a `VirtualChunkRef` (#2723); requester pays for virtual chunks on S3 and GCS; icechunk-js refuses a ranged read without HTTP 206 | A flat export of an Icechunk store's refs to a byterefs table, keyed by (file, etag) as m16's review asked, is now a public-API loop rather than a manifest parse. Requester pays matters for NASA and AWS open data refs |
+| 4 | VirtualiZarr, virtual-tiff, kerchunk | VirtualiZarr 2.9.0 (2026-12-23) no longer needs kerchunk: Kerchunk Parquet refs are read and written with arro3-io; `HDFParser(read_ahead=True)` walks chunk indexes a level at a time with `get_ranges` (4-14x faster on scattered indexes); `ManifestArray` transposes without reading. virtual-tiff 0.5.1 (fix) | read_ahead is the same level-parallel walk as the wxylib/async-hdf5 stack (PR #3, BRAN 690 s to 21 s); cite it in the fold-back discussion. Kerchunk Parquet is now written by an Arrow-native path, one step closer to the flat tabular reference store |
+| 5 | zarr-conventions | `spatial` v1.0 is prepared (changelog dated 2027-01-08, not yet tagged): the `zarr_conventions` entry must carry both `uuid` and `schema_url`; `spatial:transform` required on every `multiscales` layout item; `spatial:registration` now states only whether the transform origin is the pixel corner or centre. `proj` has matching versioning rules, still tagged v0.1 | `wxy-geozarr` already writes `uuid` and `schema_url`, but its `schema_url` names v0.1: bump once v1.0 is tagged. Its registration reading already matches the corner-or-centre meaning |
+| 6 | CRS engines | terrio-crs 0.5.0 to 0.6.1: still 34 of 35 wxylib cases (opengeos.md). projicio-core 0.10.0 (2026-12-23): same verdicts as 0.2.1 (34 exact, 1 OFF), rerun this month. proj-core 0.14.0; proj4rs 0.3.1, Rust Geodesy 0.15.0 and proj-wasm (npm 0.1.0) unchanged | No change to gate 4 decision 3 |
+| 7 | GDAL | 3.14.0 beta1 (2026-12-14) and beta2 (2026-12-21). New: a read-only Icechunk driver; `gdal mdim reproject`, `mdim pipeline`, `mdim compare`; `gdal driver zarr add-georeferencing-convention`; Zarr defaults to V3, and `BuildOverviews()` writes proj and spatial convention metadata; /vsis3/ takes NASA Earthdata credentials | Icechunk and GeoZarr conventions get a GDAL oracle: wxy's Icechunk reads and `wxy-geozarr` output can be checked against 3.14 once released. `mdim reproject` is a GDAL reference for rwarp on mdim arrays. Oracles move from 3.14dev to the 3.14 release when it lands |
+| 8 | deck.gl-raster, zarr-layer, zarrita | deck.gl 10.0.0 released (2026-12-25, visgl.md). deck.gl-raster unchanged (0.10.0). zarr-layer 0.13.0 (2026-12-10) requires zarrita 0.7.7. zarrita 0.7.7 (aborting one read no longer cancels others sharing its coalesced fetch) and 0.7.8 (metadata errors reported) | Retest gridlook and fourd on zarrita 0.7.7 or later before quoting their cost in m31 (carried from Delta 2026-12) |
+| 9 | roteiro-gis, gribberish | geotiff-core 0.12.0; gribberish 1.12.0 to 1.13.1 | Roles unchanged |
+| 10 | Apache SedonaDB | Unchanged (0.5.0) | None |
+| 12, 13 | terrio, gridr, rewrites | terrio 0.11.0 to 0.16.1; 0.16.0 follows GDAL 3.13 warp kernels by default (opengeos.md). gridr 0.8.0 (2026-12-15; notes not read) | Pin kernel versions in terrio-vs-rwarp comparisons |
+
+Also: zarr-python 3.5.0 (2026-12-23) adds URL pipelines
+(`s3://bucket/data.zip|zip:|zarr3:`, after jbms/url-pipeline) with an
+adapter registry, the chain grammar m09 listed as a VSI gap; a wxylib
+key syntax should read the same form rather than invent one. xarray
+2026.12.0, xpublish-tiles 0.14.0, titiler-xarray 2.5.0, object_store
+0.14.3, rustac 0.2.21; obstore 0.12.1 and kerchunk 0.2.10 unchanged.
+The Earthmover and Development Seed blogs were not reachable from here
+this month. ESA EOPF and DestinE samples were not rechecked.
+
 ## 16. Questions for gate 4
 
 1. **Upstream first (LS1).** Should we open the async-tiff georeferencing
